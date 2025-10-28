@@ -1,0 +1,32 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning",
+      "Microsoft.EntityFrameworkCore.Database.Command": "Information"
+    }
+  },
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Database=booking_system;Username=postgres;Password=YOUR_PASSWORD_HERE;Port=5432"
+  },
+  "JWT": {
+    "SecretKey": "YOUR_JWT_SECRET_KEY_HERE_MINIMUM_256_BITS_LONG",
+    "Issuer": "BookingSystemAPI",
+    "Audience": "BookingSystemClients"
+  },
+  "EmailSettings": {
+    "SmtpHost": "smtp.gmail.com",
+    "SmtpPort": "587",
+    "SmtpUsername": "YOUR_EMAIL@gmail.com",
+    "SmtpPassword": "YOUR_APP_PASSWORD_HERE",
+    "FromEmail": "YOUR_EMAIL@gmail.com",
+    "FromName": "BookingSystem - Online Foglalási Rendszer",
+    "EnableSsl": "true"
+  },
+  "AdminUser": {
+    "Email": "admin@bookingsystem.com",
+    "Password": "YOUR_ADMIN_PASSWORD_HERE",
+    "FirstName": "Admin",
+    "LastName": "User"
+  }
+}

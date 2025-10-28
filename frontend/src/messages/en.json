@@ -1,0 +1,57 @@
+{
+  "HomePage": {
+    "loading": "Loading...",
+    "welcome": "Welcome, {firstName} {lastName}!",
+    "dashboard": "Dashboard",
+    "logout": "Logout",
+    "login": "Login",
+    "register": "Register",
+    "heroTitle": "Modern Booking System",
+    "heroSubtitle": "Simplify your business's appointment management with our modern online booking system. GDPR-compliant, user-friendly, and an effective solution for small businesses.",
+    "startNow": "Get started",
+    "browseServices": "Browse services",
+    "featuresTitle": "Why choose our system?",
+    "featuresSubtitle": "All the features you need in a modern booking system",
+    "ctaTitle": "Ready to get started?",
+    "ctaSubtitle": "Join hundreds of satisfied businesses already using our system.",
+    "providerRegister": "Provider Registration",
+    "customerRegister": "Customer Registration",
+    "copyright": "© 2025 BookingSystem. All rights reserved.",
+    "features": {
+      "booking": {
+        "name": "Online Appointment Booking",
+        "description": "Simple and fast online booking system for customers"
+      },
+      "notifications": {
+        "name": "Automatic Notifications",
+        "description": "Email notifications for bookings, reminders, and changes"
+      },
+      "roles": {
+        "name": "Multi-level Access Control",
+        "description": "Admin, service provider, and customer roles with separate functions"
+      },
+      "gdpr": {
+        "name": "GDPR Compliance",
+        "description": "Full data protection compliance and transparency"
+      }
+    }
+  },
+  "NotFoundPage": {
+    "title": "Page not found",
+    "description": "Sorry, the page you are looking for does not exist or has been moved.",
+    "backToHome": "Back to homepage",
+    "viewServices": "View services",
+    "contactSupport": "If you think this is an error, please contact us."
+  },
+  "ProviderServicesPage": {
+    "title": "Services",
+    "subtitle": "Manage your services, prices, and descriptions.",
+    "newService": "New Service",
+    "noServicesTitle": "No services found",
+    "noServicesSubtitle": "Get started by adding your first service.",
+    "errorFetch": "Failed to fetch services.",
+    "errorAdd": "Failed to add service.",
+    "errorEdit": "Failed to edit service.",
+    "errorDelete": "Failed to delete service."
+  }
+}

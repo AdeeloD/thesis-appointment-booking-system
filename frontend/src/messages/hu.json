@@ -1,0 +1,57 @@
+{
+  "HomePage": {
+    "loading": "Betöltés...",
+    "welcome": "Üdvözöljük, {firstName} {lastName}!",
+    "dashboard": "Dashboard",
+    "logout": "Kijelentkezés",
+    "login": "Bejelentkezés",
+    "register": "Regisztráció",
+    "heroTitle": "Modern Foglalási Rendszer",
+    "heroSubtitle": "Egyszerűsítse vállalkozása időpontkezelését korszerű online foglalási rendszerünkkel. GDPR-kompatibilis, felhasználóbarát és hatékony megoldás kisvállalkozások számára.",
+    "startNow": "Kezdés most",
+    "browseServices": "Szolgáltatások böngészése",
+    "featuresTitle": "Miért válassza rendszerünket?",
+    "featuresSubtitle": "Minden funkció, amire szüksége van egy modern foglalási rendszerben",
+    "ctaTitle": "Készen áll az indulásra?",
+    "ctaSubtitle": "Csatlakozzon több száz elégedett vállalkozáshoz, akik már használják rendszerünket.",
+    "providerRegister": "Szolgáltató regisztráció",
+    "customerRegister": "Ügyfél regisztráció",
+    "copyright": "© 2025 BookingSystem. Minden jog fenntartva.",
+    "features": {
+      "booking": {
+        "name": "Online Időpontfoglalás",
+        "description": "Egyszerű és gyors online foglalási rendszer ügyfelek számára"
+      },
+      "notifications": {
+        "name": "Automatikus Értesítések",
+        "description": "E-mail értesítések foglalásról, emlékeztetőkről és változásokról"
+      },
+      "roles": {
+        "name": "Többszintű Jogosultságkezelés",
+        "description": "Admin, szolgáltató és ügyfél szerepkörök külön funkciókkal"
+      },
+      "gdpr": {
+        "name": "GDPR Megfelelőség",
+        "description": "Teljes adatvédelmi megfelelőség és transzparencia"
+      }
+    }
+  },
+  "NotFoundPage": {
+    "title": "Oldal nem található",
+    "description": "Sajnáljuk, de a keresett oldal nem létezik vagy át lett helyezve.",
+    "backToHome": "Vissza a főoldalra",
+    "viewServices": "Szolgáltatások megtekintése",
+    "contactSupport": "Ha úgy gondolja, hogy ez egy hiba, kérjük, lépjen kapcsolatba velünk."
+  },
+  "ProviderServicesPage": {
+    "title": "Szolgáltatások",
+    "subtitle": "Kezelje a szolgáltatásait, árakat és leírásokat.",
+    "newService": "Új szolgáltatás",
+    "noServicesTitle": "Nincsenek szolgáltatások",
+    "noServicesSubtitle": "Kezdje el az első szolgáltatás hozzáadásával.",
+    "errorFetch": "Hiba a szolgáltatások lekérése közben.",
+    "errorAdd": "Hiba a szolgáltatás hozzáadása közben.",
+    "errorEdit": "Hiba a szolgáltatás szerkesztése közben.",
+    "errorDelete": "Hiba a szolgáltatás törlése közben."
+  }
+}
