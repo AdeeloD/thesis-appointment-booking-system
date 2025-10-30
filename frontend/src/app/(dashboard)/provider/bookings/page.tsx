@@ -43,22 +43,17 @@ export default function BookingsPage() {
     if (user) {
       fetchBookings();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, currentPage, filters]);
 
   const fetchBookings = async () => {
     try {
       setLoading(true);
 
-      // For TeamMember, use the serviceProvider from user object
-      // For ServiceProvider, fetch from API using userId
       let userProvider: ServiceProvider | null = null;
 
       if (user?.serviceProvider) {
-        // User already has serviceProvider data (ServiceProvider or TeamMember)
         userProvider = user.serviceProvider;
       } else if (user?.role === 'ServiceProvider') {
-        // Fallback: fetch provider data from API
         const providerResponse = await serviceProviderApi.getAll(1, 10);
         const providers = providerResponse.data.data.data || providerResponse.data.data;
         userProvider = providers.find((p: ServiceProvider) => p.userId === user?.id);
@@ -67,24 +62,20 @@ export default function BookingsPage() {
       if (userProvider) {
         setServiceProvider(userProvider);
 
-        // Get bookings for this provider
         const response = await bookingApi.getProviderBookings(userProvider.id, currentPage, pageSize);
 
         const bookingsData = response.data.data || [];
 
-        // Filter out unwanted bookings that don't belong to this provider
         let validBookings = bookingsData.filter((booking: BookingItem) =>
           booking.service?.serviceProviderId === userProvider!.id
         );
 
-        // Apply status filter
         if (filters.status !== 'all') {
           validBookings = validBookings.filter((booking: BookingItem) =>
             booking.status.toLowerCase() === filters.status.toLowerCase()
           );
         }
 
-        // Apply date filters
         if (filters.dateFrom) {
           const fromDate = new Date(filters.dateFrom);
           validBookings = validBookings.filter((booking: BookingItem) =>
@@ -94,7 +85,7 @@ export default function BookingsPage() {
 
         if (filters.dateTo) {
           const toDate = new Date(filters.dateTo);
-          toDate.setHours(23, 59, 59, 999); // Include the entire day
+          toDate.setHours(23, 59, 59, 999);
           validBookings = validBookings.filter((booking: BookingItem) =>
             new Date(booking.appointmentDate) <= toDate
           );

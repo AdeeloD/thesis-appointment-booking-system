@@ -24,9 +24,6 @@ namespace BookingSystem.API.Controllers
             _context = context;
         }
 
-        /// <summary>
-        /// Get booking trends analytics for a service provider
-        /// </summary>
         [HttpGet("booking-trends/{serviceProviderId}")]
         [Authorize(Roles = "ServiceProvider,Admin")]
         public async Task<ActionResult<BookingTrendsDto>> GetBookingTrends(
@@ -39,10 +36,8 @@ namespace BookingSystem.API.Controllers
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
 
-                // Authorization check (unless admin)
                 if (userRole != "Admin")
                 {
-                    // Verify the service provider belongs to the user
                     var isAuthorized = await IsServiceProviderOwner(serviceProviderId, userId);
                     if (!isAuthorized)
                     {
@@ -69,9 +64,6 @@ namespace BookingSystem.API.Controllers
             }
         }
 
-        /// <summary>
-        /// Get customer analytics for a service provider
-        /// </summary>
         [HttpGet("customer-analytics/{serviceProviderId}")]
         [Authorize(Roles = "ServiceProvider,Admin")]
         public async Task<ActionResult<CustomerAnalyticsDto>> GetCustomerAnalytics(
@@ -84,7 +76,6 @@ namespace BookingSystem.API.Controllers
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
 
-                // Authorization check (unless admin)
                 if (userRole != "Admin")
                 {
                     var isAuthorized = await IsServiceProviderOwner(serviceProviderId, userId);
@@ -118,7 +109,6 @@ namespace BookingSystem.API.Controllers
             if (string.IsNullOrEmpty(userId))
                 return false;
 
-            // Check if the service provider belongs to the current user
             return await _context.ServiceProviders.AnyAsync(sp => sp.Id == serviceProviderId && sp.UserId == userId);
         }
     }

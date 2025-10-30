@@ -35,7 +35,6 @@ export default function AddServiceModal({ isOpen, onClose, onAdd }: AddServiceMo
       setIsSubmitting(true);
       await onAdd(formData);
 
-      // Reset form
       setFormData({
         name: '',
         description: '',

@@ -23,14 +23,12 @@ namespace BookingSystem.API.Models
 
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
-        // Audit fields
         [StringLength(450)]
         public string? CreatedByUserId { get; set; }
 
         [StringLength(450)]
         public string? UpdatedByUserId { get; set; }
 
-        // Soft delete
         public bool IsDeleted { get; set; } = false;
 
         public DateTime? DeletedAt { get; set; }
@@ -38,13 +36,10 @@ namespace BookingSystem.API.Models
         [StringLength(450)]
         public string? DeletedByUserId { get; set; }
 
-        // ServiceProvider kapcsolat (NULL ha Customer/Admin)
-        // Many:1 - több User tartozhat egy ServiceProvider-hez (owner + team members)
         [ForeignKey("ServiceProvider")]
         public string? ServiceProviderId { get; set; }
         public ServiceProvider? ServiceProvider { get; set; }
 
-        // Team Member specifikus mezők (NULL ha nem TeamMember)
         [StringLength(100)]
         public string? InvitationToken { get; set; }
 
@@ -54,15 +49,13 @@ namespace BookingSystem.API.Models
 
         public bool IsInvitationAccepted { get; set; } = false;
 
-        // Navigation properties
-        // Guest bookings assigned to this user (ServiceProvider or TeamMember)
         public ICollection<GuestBooking> AssignedGuestBookings { get; set; } = new List<GuestBooking>();
     }
 
     public enum UserRole
     {
         Admin,
-        ServiceProvider,  // Tulajdonos - ServiceProvider profil létrehozója
-        TeamMember  // Munkatárs - meghívott felhasználó, ServiceProvider profilhoz tartozik
+        ServiceProvider,
+        TeamMember
     }
 }

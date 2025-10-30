@@ -30,7 +30,6 @@ namespace BookingSystem.API.Models
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        // Navigation properties
         public Service Service { get; set; } = null!;
         public User? ChangedByUser { get; set; }
     }

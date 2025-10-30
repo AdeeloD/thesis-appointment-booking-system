@@ -14,14 +14,11 @@ import {
 } from './types';
 import { TeamMember, CreateTeamMemberDto, UpdateTeamMemberDto, AcceptTeamInvitationDto } from './types/team';
 
-// Use HTTPS in production, allow HTTP in development for localhost
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ||
   (process.env.NODE_ENV === 'production' ? 'https://localhost:5167/api' : 'http://localhost:5167/api');
 
-// Export API_BASE_URL for use in other files
 export { API_BASE_URL };
 
-// Helper function to unwrap API responses consistently
 export function unwrapApiResponse<T>(response: AxiosResponse<ApiResponse<T>>): T {
   return response.data.data;
 }
@@ -31,24 +28,20 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  withCredentials: true, // Required for CSRF cookie
+  withCredentials: true,
 });
 
-// Store CSRF request token in memory (not from cookie!)
 let csrfRequestToken: string | null = null;
 
-// Helper function to get CSRF token from memory
 function getCsrfToken(): string | null {
   return csrfRequestToken;
 }
 
-// Track if CSRF token has been initialized
 let csrfInitialized = false;
 let csrfInitPromise: Promise<void> | null = null;
 let csrfRetryCount = 0;
 const MAX_CSRF_RETRIES = 3;
 
-// Initialize CSRF token with retry logic
 async function initializeCsrfToken(forceRefresh = false): Promise<void> {
   if (csrfInitialized && !forceRefresh) return;
 
@@ -57,10 +50,9 @@ async function initializeCsrfToken(forceRefresh = false): Promise<void> {
       while (csrfRetryCount < MAX_CSRF_RETRIES) {
         try {
           const response = await api.get('/auth/csrf-token');
-          // Store the request token from response body (NOT from cookie!)
           csrfRequestToken = response.data.token;
           csrfInitialized = true;
-          csrfRetryCount = 0; // Reset retry count on success
+          csrfRetryCount = 0;
           console.log('CSRF token initialized successfully');
           return;
         } catch (error) {
@@ -73,7 +65,6 @@ async function initializeCsrfToken(forceRefresh = false): Promise<void> {
             throw new Error('Failed to initialize CSRF token after multiple attempts. Please refresh the page.');
           }
 
-          // Wait before retrying (exponential backoff)
           await new Promise(resolve => setTimeout(resolve, Math.pow(2, csrfRetryCount) * 1000));
         }
       }
@@ -83,7 +74,6 @@ async function initializeCsrfToken(forceRefresh = false): Promise<void> {
   return csrfInitPromise;
 }
 
-// Refresh CSRF token (useful after CSRF validation failures)
 export async function refreshCsrfToken(): Promise<void> {
   csrfInitialized = false;
   csrfInitPromise = null;
@@ -91,17 +81,14 @@ export async function refreshCsrfToken(): Promise<void> {
   return initializeCsrfToken(true);
 }
 
-// Initialize CSRF token on app load
 if (typeof window !== 'undefined') {
   initializeCsrfToken().catch((error) => {
     console.error('Critical: Failed to initialize CSRF token on app load:', error);
   });
 }
 
-// Track pending requests to prevent duplicates
 const pendingRequests = new Map<string, Promise<any>>();
 
-// Generate a unique key for each request
 function getRequestKey(config: any): string {
   return `${config.method}:${config.url}:${JSON.stringify(config.data || {})}`;
 }
@@ -112,9 +99,7 @@ api.interceptors.request.use(async (config) => {
     config.headers.Authorization = `Bearer ${token}`;
   }
 
-  // Add CSRF token to all non-GET requests
   if (config.method && ['post', 'put', 'delete', 'patch'].includes(config.method.toLowerCase())) {
-    // Ensure CSRF token is initialized before making the request
     try {
       await initializeCsrfToken();
     } catch (error) {
@@ -130,7 +115,6 @@ api.interceptors.request.use(async (config) => {
 
     config.headers['X-XSRF-TOKEN'] = csrfToken;
 
-    // Prevent duplicate requests for critical endpoints
     const requestKey = getRequestKey(config);
     if (config.url?.includes('/auth/register') || config.url?.includes('/auth/login')) {
       if (pendingRequests.has(requestKey)) {
@@ -145,7 +129,6 @@ api.interceptors.request.use(async (config) => {
 
 api.interceptors.response.use(
   (response) => {
-    // Clear pending request
     const config = response.config;
     if (config.method && ['post', 'put', 'delete', 'patch'].includes(config.method.toLowerCase())) {
       const requestKey = getRequestKey(config);
@@ -154,19 +137,16 @@ api.interceptors.response.use(
     return response;
   },
   async (error) => {
-    // Clear pending request
     const config = error.config;
     if (config?.method && ['post', 'put', 'delete', 'patch'].includes(config.method.toLowerCase())) {
       const requestKey = getRequestKey(config);
       pendingRequests.delete(requestKey);
     }
 
-    // Handle CSRF validation errors
     if (error.response?.status === 400 &&
         error.response?.data?.message?.includes('CSRF')) {
       console.warn('CSRF token validation failed, refreshing token...');
 
-      // Try to refresh the CSRF token
       try {
         await refreshCsrfToken();
         console.log('CSRF token refreshed, you may retry the request');

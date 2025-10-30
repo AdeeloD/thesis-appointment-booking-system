@@ -12,7 +12,7 @@ import toast from 'react-hot-toast';
 
 interface TimeSlot {
   id: string;
-  dayOfWeek: number; // 0 = Sunday, 1 = Monday, etc.
+  dayOfWeek: number;
   startTime: string;
   endTime: string;
   isAvailable: boolean;
@@ -55,22 +55,17 @@ export default function SchedulePage() {
 
   useEffect(() => {
     fetchScheduleData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const fetchScheduleData = async () => {
     try {
       setLoading(true);
 
-      // For TeamMember, use the serviceProvider from user object
-      // For ServiceProvider, fetch from API using userId
       let userProvider: { id: string; userId?: string } | null = null;
 
       if (user?.serviceProvider) {
-        // User already has serviceProvider data (ServiceProvider or TeamMember)
         userProvider = user.serviceProvider;
       } else if (user?.role === 'ServiceProvider') {
-        // Fallback: fetch provider data from API
         const providerResponse = await serviceProviderApi.getAll(1, 10);
         const providers = providerResponse.data.data.data || providerResponse.data.data;
         userProvider = providers.find((p: { id: string; userId?: string }) => p.userId === user?.id);
@@ -79,7 +74,6 @@ export default function SchedulePage() {
       if (userProvider) {
         setServiceProvider(userProvider);
 
-        // Fetch existing working hours using the correct API
         try {
           const scheduleResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/WorkingHours/provider/${userProvider.id}`, {
             headers: {
@@ -92,7 +86,6 @@ export default function SchedulePage() {
             const scheduleData = await scheduleResponse.json();
             const workingHoursArray = scheduleData.data || [];
 
-            // Convert backend working hours to frontend format
             const convertedWorkingHours: WorkingHours = {
               sunday: [],
               monday: [],
@@ -140,7 +133,6 @@ export default function SchedulePage() {
   };
 
   const formatTimeSpan = (timeSpan: string): string => {
-    // Convert TimeSpan format (e.g., "09:00:00") to time input format (e.g., "09:00")
     if (timeSpan && timeSpan.includes(':')) {
       const parts = timeSpan.split(':');
       return `${parts[0]}:${parts[1]}`;
@@ -149,7 +141,6 @@ export default function SchedulePage() {
   };
 
   const parseTimeToTimeSpan = (timeString: string): string => {
-    // Convert time input format (e.g., "09:00") to TimeSpan format (e.g., "09:00:00")
     if (!timeString || !timeString.includes(':')) {
       return '09:00:00';
     }
@@ -187,7 +178,6 @@ export default function SchedulePage() {
   const removeTimeSlot = async (dayOfWeek: number, slotId: string) => {
     const dayKey = dayKeys[dayOfWeek];
 
-    // If it's an existing working hours record (not a new one), delete it from backend
     if (!slotId.startsWith('new-')) {
       try {
         const token = localStorage.getItem('token');
@@ -211,7 +201,6 @@ export default function SchedulePage() {
       }
     }
 
-    // Remove from local state
     setWorkingHours(prev => ({
       ...prev,
       [dayKey]: prev[dayKey].filter(slot => slot.id !== slotId)
@@ -225,15 +214,12 @@ export default function SchedulePage() {
       const token = localStorage.getItem('token');
       let hasErrors = false;
 
-      // Process each day's working hours
       for (const [dayKey, timeSlots] of Object.entries(workingHours)) {
         const dayOfWeek = dayKeys.indexOf(dayKey as keyof typeof dayKeys);
 
         for (const slot of timeSlots) {
           try {
-            // Only create if it's a temporary ID (starts with 'new-')
             if (slot.id.startsWith('new-')) {
-              // Create new working hours
               const createData = {
                 dayOfWeek: dayOfWeek,
                 startTime: parseTimeToTimeSpan(slot.startTime),
@@ -267,14 +253,12 @@ export default function SchedulePage() {
                   toast.error(`${dayKey}: ${response.status} - ${response.statusText}`);
                 }
               } else {
-                // Successfully created, update the slot ID with the new one from server
                 const result = await response.json();
                 if (result.data?.id) {
                   slot.id = result.data.id;
                 }
               }
             } else {
-              // Update existing working hours
               const updateData = {
                 startTime: parseTimeToTimeSpan(slot.startTime),
                 endTime: parseTimeToTimeSpan(slot.endTime),
@@ -311,7 +295,6 @@ export default function SchedulePage() {
         toast.error('Néhány változtatás mentése sikertelen volt. Ellenőrizze a konzolt a részletekért.');
       } else {
         toast.success('Munkaidő sikeresen mentve!');
-        // Refresh the data
         await fetchScheduleData();
       }
     } catch (error) {
@@ -514,12 +497,10 @@ function MonthlyCalendarView({ currentDate, workingHours }: { currentDate: Date;
 
     const days = [];
 
-    // Add empty cells for days before the first day of the month
     for (let i = 0; i < startingDayOfWeek; i++) {
       days.push(null);
     }
 
-    // Add all days of the month
     for (let day = 1; day <= daysInMonth; day++) {
       days.push(new Date(year, month, day));
     }

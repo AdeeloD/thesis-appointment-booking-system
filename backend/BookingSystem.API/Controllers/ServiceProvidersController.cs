@@ -26,7 +26,6 @@ namespace BookingSystem.API.Controllers
             _emailService = emailService;
         }
 
-        // Helper method to check if TeamMember has access to this provider
         private async Task<bool> CanAccessProvider(string providerId, string userId, string userRole)
         {
             if (userRole == "Admin")
@@ -133,7 +132,6 @@ namespace BookingSystem.API.Controllers
                     return Unauthorized(ApiResponseDto<ServiceProviderDto>.ErrorResponse("User not authenticated"));
                 }
 
-                // Check if user already has a service provider profile
                 var existingProvider = await _context.ServiceProviders
                     .FirstOrDefaultAsync(sp => sp.UserId == userId);
 
@@ -186,20 +184,17 @@ namespace BookingSystem.API.Controllers
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
 
-                // TeamMembers cannot modify provider settings
                 if (userRole == "TeamMember")
                 {
                     return StatusCode(403, ApiResponseDto<ServiceProviderDto>.ErrorResponse(
                         "Team members do not have permission to modify provider settings"));
                 }
 
-                // Check authorization - only the owner or admin can update
                 if (userRole != "Admin" && serviceProvider.UserId != userId)
                 {
                     return Forbid();
                 }
 
-                // Update only provided fields
                 if (!string.IsNullOrEmpty(updateDto.BusinessName))
                     serviceProvider.BusinessName = updateDto.BusinessName;
                 if (updateDto.Description != null)
@@ -243,7 +238,6 @@ namespace BookingSystem.API.Controllers
                 serviceProvider.IsApproved = true;
                 await _context.SaveChangesAsync();
 
-                // Send approval email
                 _ = Task.Run(async () =>
                 {
                     try
@@ -260,7 +254,6 @@ namespace BookingSystem.API.Controllers
                     }
                     catch (Exception emailEx)
                     {
-                        // Log email error but don't fail the approval
                         Console.WriteLine($"Failed to send approval email: {emailEx.Message}");
                     }
                 });
@@ -293,7 +286,6 @@ namespace BookingSystem.API.Controllers
                 serviceProvider.IsApproved = false;
                 await _context.SaveChangesAsync();
 
-                // Send rejection email
                 _ = Task.Run(async () =>
                 {
                     try
@@ -310,7 +302,6 @@ namespace BookingSystem.API.Controllers
                     }
                     catch (Exception emailEx)
                     {
-                        // Log email error but don't fail the rejection
                         Console.WriteLine($"Failed to send rejection email: {emailEx.Message}");
                     }
                 });
@@ -361,7 +352,6 @@ namespace BookingSystem.API.Controllers
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
 
-                // Check if user has access to this provider's bookings
                 if (!await CanAccessProvider(id, userId!, userRole!))
                 {
                     return Forbid();
@@ -445,13 +435,11 @@ namespace BookingSystem.API.Controllers
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
 
-                // Check authorization - only the owner or admin can send GDPR notice
                 if (userRole != "Admin" && serviceProvider.UserId != userId)
                 {
                     return Forbid();
                 }
 
-                // Get all customers who have bookings with this provider
                 var customerEmails = await _context.GuestBookings
                     .Include(gb => gb.Service)
                     .Where(gb => gb.Service.ServiceProviderId == id && !string.IsNullOrEmpty(gb.CustomerEmail))

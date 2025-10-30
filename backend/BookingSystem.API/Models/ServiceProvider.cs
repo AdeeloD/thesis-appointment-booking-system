@@ -43,13 +43,11 @@ namespace BookingSystem.API.Models
         [StringLength(50)]
         public string LegalForm { get; set; } = string.Empty;
 
-        // Timezone for proper appointment scheduling
         [StringLength(100)]
         public string TimeZone { get; set; } = "UTC";
 
         public bool IsApproved { get; set; } = false;
 
-        // Audit fields
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
@@ -60,7 +58,6 @@ namespace BookingSystem.API.Models
         [StringLength(450)]
         public string? UpdatedByUserId { get; set; }
 
-        // Soft delete
         public bool IsDeleted { get; set; } = false;
 
         public DateTime? DeletedAt { get; set; }
@@ -68,14 +65,12 @@ namespace BookingSystem.API.Models
         [StringLength(450)]
         public string? DeletedByUserId { get; set; }
 
-        // Navigation properties
-        public User Owner { get; set; } = null!;  // 1:1 - Tulajdonos User
+        public User Owner { get; set; } = null!;
 
-        // Backward compatibility - alias for Owner
         [NotMapped]
         public User User => Owner;
 
-        public ICollection<User> TeamMembers { get; set; } = new List<User>();  // 1:N - Munkatársak
+        public ICollection<User> TeamMembers { get; set; } = new List<User>();
 
         public ICollection<Service> Services { get; set; } = new List<Service>();
 

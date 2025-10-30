@@ -25,7 +25,7 @@ namespace BookingSystem.API.Models
         public string ServiceId { get; set; } = string.Empty;
 
         [ForeignKey("AssignedToUser")]
-        public string? AssignedToUserId { get; set; }  // Ki fogadta el a foglalást (ServiceProvider vagy TeamMember)
+        public string? AssignedToUserId { get; set; }
 
         [Required]
         public DateTime AppointmentDate { get; set; }
@@ -48,13 +48,11 @@ namespace BookingSystem.API.Models
         [StringLength(500)]
         public string? RejectionReason { get; set; }
 
-        // Store the price at booking time for historical accuracy
         [Required]
         [Range(0.01, double.MaxValue)]
         [Column(TypeName = "decimal(18,2)")]
         public decimal BookedPrice { get; set; }
 
-        // Audit fields
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
@@ -62,15 +60,13 @@ namespace BookingSystem.API.Models
         [StringLength(450)]
         public string? UpdatedByUserId { get; set; }
 
-        // Soft delete
         public bool IsDeleted { get; set; } = false;
 
         public DateTime? DeletedAt { get; set; }
 
-        // Navigation properties
         public Service Service { get; set; } = null!;
 
-        public User? AssignedToUser { get; set; }  // Ki fogadta el (tulajdonos vagy munkatárs)
+        public User? AssignedToUser { get; set; }
     }
 
     public enum BookingStatus

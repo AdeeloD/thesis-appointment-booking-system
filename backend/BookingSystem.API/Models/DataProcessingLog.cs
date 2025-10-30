@@ -12,11 +12,11 @@ namespace BookingSystem.API.Models
         
         [Required]
         [StringLength(50)]
-        public string Action { get; set; } = string.Empty; // "CREATE", "READ", "UPDATE", "DELETE", "EXPORT"
+        public string Action { get; set; } = string.Empty;
         
         [Required]
         [StringLength(100)]
-        public string DataType { get; set; } = string.Empty; // "Profile", "Booking", "Service", etc.
+        public string DataType { get; set; } = string.Empty;
         
         [StringLength(2000)]
         public string Details { get; set; } = string.Empty;
@@ -29,7 +29,6 @@ namespace BookingSystem.API.Models
         
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
         
-        // Navigation property
         public User User { get; set; } = null!;
     }
 
@@ -47,14 +46,13 @@ namespace BookingSystem.API.Models
         
         [Required]
         [StringLength(50)]
-        public string Status { get; set; } = "Pending"; // "Pending", "Processing", "Completed", "Failed"
+        public string Status { get; set; } = "Pending";
         
         [StringLength(500)]
         public string? FileUrl { get; set; }
         
         public DateTime ExpiresAt { get; set; } = DateTime.UtcNow.AddDays(30);
         
-        // Navigation property
         public User User { get; set; } = null!;
     }
 
@@ -68,7 +66,7 @@ namespace BookingSystem.API.Models
 
         [Required]
         [StringLength(100)]
-        public string ConsentType { get; set; } = string.Empty; // "DataProcessing", "Marketing", "Analytics"
+        public string ConsentType { get; set; } = string.Empty;
 
         public bool IsConsented { get; set; }
 
@@ -81,7 +79,6 @@ namespace BookingSystem.API.Models
         [StringLength(20)]
         public string ConsentVersion { get; set; } = "1.0";
 
-        // Navigation property
         public User User { get; set; } = null!;
     }
 }

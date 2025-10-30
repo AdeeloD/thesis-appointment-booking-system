@@ -14,21 +14,17 @@ export default function PendingApprovalPage() {
       return;
     }
 
-    // If user is approved or not a service provider/team member, redirect to appropriate page
     if (user.role === 'ServiceProvider') {
-      // Only redirect if explicitly approved
       if (user.isApproved === true) {
         router.push('/provider/dashboard');
         return;
       }
     } else if (user.role === 'TeamMember') {
-      // Only redirect if service provider is explicitly approved
       if (user.serviceProvider?.isApproved === true) {
         router.push('/provider/dashboard');
         return;
       }
     } else {
-      // Not a service provider or team member
       router.push('/dashboard');
       return;
     }

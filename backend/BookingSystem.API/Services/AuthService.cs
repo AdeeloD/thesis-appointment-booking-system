@@ -55,7 +55,6 @@ namespace BookingSystem.API.Services
                 throw new UnauthorizedAccessException("A fiók inaktív");
             }
 
-            // ServiceProvider jóváhagyás ellenőrzése
             if (user.Role == UserRole.ServiceProvider)
             {
                 var serviceProvider = await _context.ServiceProviders
@@ -67,7 +66,6 @@ namespace BookingSystem.API.Services
                 }
             }
 
-            // TeamMember jóváhagyás ellenőrzése
             if (user.Role == UserRole.TeamMember)
             {
                 if (!user.IsInvitationAccepted)
@@ -89,7 +87,6 @@ namespace BookingSystem.API.Services
 
             var token = await GenerateJwtTokenAsync(user);
 
-            // Log successful login with IP and User Agent
             _ = Task.Run(async () =>
             {
                 try
@@ -105,24 +102,20 @@ namespace BookingSystem.API.Services
                 }
                 catch (Exception ex)
                 {
-                    // Don't fail login if logging fails
                     _logger.LogWarning(ex, "Failed to log GDPR login for user {UserId}", user.Id);
                 }
             });
 
-            // Load ServiceProvider data based on role
             Models.ServiceProvider? serviceProviderData = null;
 
             if (user.Role == UserRole.ServiceProvider)
             {
-                // For ServiceProvider owners: Load by UserId (they OWN the ServiceProvider)
                 serviceProviderData = await _context.ServiceProviders
                     .Include(sp => sp.Owner)
                     .FirstOrDefaultAsync(sp => sp.UserId == user.Id);
             }
             else if (user.Role == UserRole.TeamMember && !string.IsNullOrEmpty(user.ServiceProviderId))
             {
-                // For TeamMembers: Load by ServiceProviderId (they BELONG to a ServiceProvider)
                 serviceProviderData = await _context.ServiceProviders
                     .Include(sp => sp.Owner)
                     .Include(sp => sp.Services)
@@ -169,13 +162,11 @@ namespace BookingSystem.API.Services
             User? user = null;
             Models.ServiceProvider? serviceProvider = null;
 
-            // Use transaction for ServiceProvider registration to ensure atomicity
             if (registerRequest.Role == UserRole.ServiceProvider)
             {
                 using var transaction = await _context.Database.BeginTransactionAsync();
                 try
                 {
-                    // Create user
                     user = new User
                     {
                         UserName = registerRequest.Email,
@@ -184,7 +175,7 @@ namespace BookingSystem.API.Services
                         LastName = registerRequest.LastName,
                         Role = registerRequest.Role,
                         IsActive = true,
-                        EmailConfirmed = false // ServiceProviders wait for admin approval
+                        EmailConfirmed = false
                     };
 
                     var result = await _userManager.CreateAsync(user, registerRequest.Password);
@@ -196,7 +187,6 @@ namespace BookingSystem.API.Services
 
                     await _userManager.AddToRoleAsync(user, registerRequest.Role.ToString());
 
-                    // Validate ServiceProvider fields
                     if (string.IsNullOrWhiteSpace(registerRequest.CompanyName))
                     {
                         throw new InvalidOperationException("Company name is required for service providers");
@@ -226,7 +216,6 @@ namespace BookingSystem.API.Services
                         throw new InvalidOperationException("Legal form is required for service providers");
                     }
 
-                    // Create ServiceProvider profile
                     serviceProvider = new Models.ServiceProvider
                     {
                         UserId = user.Id,
@@ -238,24 +227,21 @@ namespace BookingSystem.API.Services
                         Category = registerRequest.CompanyCategory,
                         TaxNumber = registerRequest.TaxNumber,
                         LegalForm = registerRequest.LegalForm,
-                        IsApproved = false // Waiting for admin approval
+                        IsApproved = false
                     };
 
                     _context.ServiceProviders.Add(serviceProvider);
                     await _context.SaveChangesAsync();
 
-                    // Commit transaction
                     await transaction.CommitAsync();
 
                     _logger.LogInformation("ServiceProvider created successfully for user {UserEmail} with ID {ServiceProviderId}", user.Email, serviceProvider.Id);
                 }
                 catch (Exception ex)
                 {
-                    // Rollback transaction on any error
                     await transaction.RollbackAsync();
                     _logger.LogError(ex, "Failed to create ServiceProvider for user {UserEmail}", registerRequest.Email);
 
-                    // Clean up user if it was created
                     if (user != null)
                     {
                         try
@@ -273,7 +259,6 @@ namespace BookingSystem.API.Services
             }
             else
             {
-                // For non-ServiceProvider roles, simple user creation
                 user = new User
                 {
                     UserName = registerRequest.Email,
@@ -295,7 +280,6 @@ namespace BookingSystem.API.Services
                 await _userManager.AddToRoleAsync(user, registerRequest.Role.ToString());
             }
 
-            // Log user registration and record initial consent with IP and User Agent
             _ = Task.Run(async () =>
             {
                 try
@@ -309,22 +293,19 @@ namespace BookingSystem.API.Services
                         userAgent
                     );
 
-                    // Record initial consent for data processing (GDPR compliance)
                     await _gdprService.RecordConsentAsync(
                         user.Id,
                         "DataProcessing",
-                        true, // User implicitly consents by registering
+                        true,
                         ipAddress
                     );
                 }
                 catch (Exception ex)
                 {
-                    // Don't fail registration if logging fails
                     _logger.LogWarning(ex, "Failed to log GDPR registration for user {UserId}", user.Id);
                 }
             });
 
-            // Send welcome email synchronously for critical notification
             try
             {
                 await _emailService.SendWelcomeEmailAsync(
@@ -335,11 +316,9 @@ namespace BookingSystem.API.Services
             }
             catch (Exception emailEx)
             {
-                // Log but don't fail registration if email fails
                 _logger.LogWarning(emailEx, "Failed to send welcome email to {UserEmail}", user.Email);
             }
 
-            // Send admin notification for new service provider registration
             if (registerRequest.Role == UserRole.ServiceProvider && serviceProvider != null)
             {
                 try
@@ -352,12 +331,10 @@ namespace BookingSystem.API.Services
                 }
                 catch (Exception adminEmailEx)
                 {
-                    // Log but don't fail registration if admin notification fails
                     _logger.LogWarning(adminEmailEx, "Failed to send admin notification for new provider {UserEmail}", user.Email);
                 }
             }
 
-            // For ServiceProvider, DO NOT generate token - they must wait for admin approval
             if (registerRequest.Role == UserRole.ServiceProvider)
             {
                 var userDto = new UserDto
@@ -368,21 +345,19 @@ namespace BookingSystem.API.Services
                     LastName = user.LastName,
                     Role = user.Role,
                     IsActive = user.IsActive,
-                    IsApproved = false, // Not approved yet
+                    IsApproved = false,
                     CreatedAt = user.CreatedAt,
                     UpdatedAt = user.UpdatedAt
                 };
 
-                // Return response WITHOUT token - user cannot login yet
                 return new AuthResponseDto
                 {
-                    Token = string.Empty, // No token for unapproved service providers
+                    Token = string.Empty,
                     User = userDto,
                     ExpiresAt = DateTime.UtcNow
                 };
             }
 
-            // For other roles (Admin, Customer), generate token and allow login
             var token = await GenerateJwtTokenAsync(user);
 
             var approvedUserDto = new UserDto
@@ -393,7 +368,7 @@ namespace BookingSystem.API.Services
                 LastName = user.LastName,
                 Role = user.Role,
                 IsActive = user.IsActive,
-                IsApproved = null, // Only relevant for ServiceProvider
+                IsApproved = null,
                 CreatedAt = user.CreatedAt,
                 UpdatedAt = user.UpdatedAt
             };
@@ -426,7 +401,6 @@ namespace BookingSystem.API.Services
                 new("lastName", user.LastName)
             };
 
-            // If TeamMember, add ServiceProviderId to claims
             if (user.Role == UserRole.TeamMember && !string.IsNullOrEmpty(user.ServiceProviderId))
             {
                 claims.Add(new Claim("serviceProviderId", user.ServiceProviderId));

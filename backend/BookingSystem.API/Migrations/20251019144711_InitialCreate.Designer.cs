@@ -15,7 +15,6 @@ namespace BookingSystem.API.Migrations
     [Migration("20251019144711_InitialCreate")]
     partial class InitialCreate
     {
-        /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618

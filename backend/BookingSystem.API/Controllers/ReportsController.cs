@@ -21,9 +21,7 @@ namespace BookingSystem.API.Controllers
         public ReportsController(BookingSystemContext context)
         {
             _context = context;
-            // Set EPPlus license context
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
-            // Set QuestPDF license
             QuestPDF.Settings.License = LicenseType.Community;
         }
 
@@ -35,11 +33,8 @@ namespace BookingSystem.API.Controllers
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
 
-                // Check authorization
                 if (userRole != "Admin")
                 {
-                    // For ServiceProvider, check if they own the provider
-                    // For TeamMember, check if they belong to the provider
                     var hasAccess = false;
 
                     if (userRole == "ServiceProvider")
@@ -59,7 +54,6 @@ namespace BookingSystem.API.Controllers
                     }
                 }
 
-                // Get provider data
                 var provider = await _context.ServiceProviders
                     .Include(sp => sp.Owner)
                     .FirstOrDefaultAsync(sp => sp.Id == providerId);
@@ -69,18 +63,15 @@ namespace BookingSystem.API.Controllers
                     return NotFound("Service provider not found");
                 }
 
-                // Get guest bookings
                 var guestBookings = await _context.GuestBookings
                     .Include(gb => gb.Service)
                     .Where(gb => gb.Service.ServiceProviderId == providerId)
                     .OrderByDescending(gb => gb.AppointmentDate)
                     .ToListAsync();
 
-                // Create Excel file
                 using var package = new ExcelPackage();
                 var worksheet = package.Workbook.Worksheets.Add("Jelentés");
 
-                // Header
                 worksheet.Cells["A1"].Value = "Szolgáltató Jelentés";
                 worksheet.Cells["A1:H1"].Merge = true;
                 worksheet.Cells["A1"].Style.Font.Size = 16;
@@ -90,7 +81,6 @@ namespace BookingSystem.API.Controllers
                 worksheet.Cells["A2"].Value = $"Szolgáltató: {provider.BusinessName}";
                 worksheet.Cells["A3"].Value = $"Létrehozva: {DateTime.Now:yyyy-MM-dd HH:mm}";
 
-                // Statistics
                 var activeGuestBookings = guestBookings.Where(b => b.Status != BookingStatus.Cancelled).ToList();
                 var totalRevenue = activeGuestBookings.Sum(b => b.Service?.Price ?? 0);
 
@@ -104,7 +94,6 @@ namespace BookingSystem.API.Controllers
                 worksheet.Cells["B8"].Value = totalRevenue;
                 worksheet.Cells["B8"].Style.Numberformat.Format = "#,##0 Ft";
 
-                // Bookings table
                 int currentRow = 10;
                 worksheet.Cells[$"A{currentRow}"].Value = "Dátum";
                 worksheet.Cells[$"B{currentRow}"].Value = "Idő";
@@ -115,7 +104,6 @@ namespace BookingSystem.API.Controllers
                 worksheet.Cells[$"G{currentRow}"].Value = "Státusz";
                 worksheet.Cells[$"H{currentRow}"].Value = "Ár";
 
-                // Make header bold
                 using (var range = worksheet.Cells[$"A{currentRow}:H{currentRow}"])
                 {
                     range.Style.Font.Bold = true;
@@ -125,7 +113,6 @@ namespace BookingSystem.API.Controllers
 
                 currentRow++;
 
-                // Add guest bookings
                 foreach (var booking in guestBookings)
                 {
                     worksheet.Cells[$"A{currentRow}"].Value = booking.AppointmentDate.ToString("yyyy-MM-dd");
@@ -140,7 +127,6 @@ namespace BookingSystem.API.Controllers
                     currentRow++;
                 }
 
-                // Auto-fit columns
                 worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
 
                 var excelData = package.GetAsByteArray();
@@ -161,11 +147,8 @@ namespace BookingSystem.API.Controllers
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
 
-                // Check authorization
                 if (userRole != "Admin")
                 {
-                    // For ServiceProvider, check if they own the provider
-                    // For TeamMember, check if they belong to the provider
                     var hasAccess = false;
 
                     if (userRole == "ServiceProvider")
@@ -185,7 +168,6 @@ namespace BookingSystem.API.Controllers
                     }
                 }
 
-                // Get provider data
                 var provider = await _context.ServiceProviders
                     .Include(sp => sp.Owner)
                     .FirstOrDefaultAsync(sp => sp.Id == providerId);
@@ -195,18 +177,15 @@ namespace BookingSystem.API.Controllers
                     return NotFound("Service provider not found");
                 }
 
-                // Get guest bookings
                 var guestBookings = await _context.GuestBookings
                     .Include(gb => gb.Service)
                     .Where(gb => gb.Service.ServiceProviderId == providerId)
                     .OrderByDescending(gb => gb.AppointmentDate)
                     .ToListAsync();
 
-                // Calculate statistics
                 var activeGuestBookings = guestBookings.Where(b => b.Status != BookingStatus.Cancelled).ToList();
                 var totalRevenue = activeGuestBookings.Sum(b => b.Service?.Price ?? 0);
 
-                // Create PDF
                 var document = Document.Create(container =>
                 {
                     container.Page(page =>
@@ -235,21 +214,18 @@ namespace BookingSystem.API.Controllers
 
                                 x.Item().PaddingTop(15).Text("Foglalások").SemiBold().FontSize(14);
 
-                                // Table
                                 x.Item().Table(table =>
                                 {
-                                    // Define columns
                                     table.ColumnsDefinition(columns =>
                                     {
-                                        columns.RelativeColumn(1.5f); // Dátum
-                                        columns.RelativeColumn(1.5f); // Idő
-                                        columns.RelativeColumn(2);    // Szolgáltatás
-                                        columns.RelativeColumn(2);    // Ügyfél
-                                        columns.RelativeColumn(1.5f); // Státusz
-                                        columns.RelativeColumn(1);    // Ár
+                                        columns.RelativeColumn(1.5f);
+                                        columns.RelativeColumn(1.5f);
+                                        columns.RelativeColumn(2);
+                                        columns.RelativeColumn(2);
+                                        columns.RelativeColumn(1.5f);
+                                        columns.RelativeColumn(1);
                                     });
 
-                                    // Header
                                     table.Header(header =>
                                     {
                                         header.Cell().Element(CellStyle).Text("Dátum");
@@ -265,7 +241,6 @@ namespace BookingSystem.API.Controllers
                                         }
                                     });
 
-                                    // Guest bookings
                                     foreach (var booking in guestBookings)
                                     {
                                         table.Cell().Element(CellStyle).Text(booking.AppointmentDate.ToString("yyyy-MM-dd"));

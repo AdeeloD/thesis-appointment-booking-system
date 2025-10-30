@@ -34,20 +34,15 @@ export default function ProviderSettingsPage() {
 
   useEffect(() => {
     fetchProviderData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const fetchProviderData = async () => {
     try {
-      // For TeamMember, use the serviceProvider from user object
-      // For ServiceProvider, fetch from API using userId
       let userProvider: ServiceProvider | null = null;
 
       if (user?.serviceProvider) {
-        // User already has serviceProvider data (ServiceProvider or TeamMember)
         userProvider = user.serviceProvider;
       } else if (user?.role === 'ServiceProvider') {
-        // Fallback: fetch provider data from API
         const response = await serviceProviderApi.getAll(1, 10);
         const providers = response.data.data.data || response.data.data;
         userProvider = providers.find((p: ServiceProvider) => p.userId === user?.id) || null;
@@ -74,7 +69,6 @@ export default function ProviderSettingsPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // TeamMembers cannot modify settings
     if (user?.role === 'TeamMember') {
       toast.error('Munkatársak nem módosíthatják a vállalkozás beállításait');
       return;
@@ -87,7 +81,6 @@ export default function ProviderSettingsPage() {
         const response = await serviceProviderApi.update(serviceProvider.id, formData);
         const updatedProvider = response.data.data || response.data;
         setServiceProvider(updatedProvider);
-        // Update formData with the response to ensure consistency
         setFormData({
           businessName: updatedProvider.businessName || '',
           description: updatedProvider.description || '',
@@ -97,7 +90,6 @@ export default function ProviderSettingsPage() {
           category: updatedProvider.category || ''
         });
 
-        // Update the user in the auth store to persist the changes
         if (user) {
           updateUser({
             ...user,
@@ -107,7 +99,6 @@ export default function ProviderSettingsPage() {
 
         toast.success('Beállítások sikeresen mentve!');
       } else {
-        // Create a new service provider profile
         const createData = {
           ...formData,
           userId: user?.id
@@ -116,7 +107,6 @@ export default function ProviderSettingsPage() {
         const newProvider = response.data.data || response.data;
         setServiceProvider(newProvider);
 
-        // Update the user in the auth store
         if (user) {
           updateUser({
             ...user,
@@ -183,7 +173,6 @@ export default function ProviderSettingsPage() {
 
     setDeleting(true);
     try {
-      // Delete the user account using the self-delete endpoint
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/delete-account`, {
         method: 'DELETE',
         headers: {

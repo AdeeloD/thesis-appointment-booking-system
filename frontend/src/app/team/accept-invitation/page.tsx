@@ -24,7 +24,6 @@ function AcceptInvitationContent() {
       setError('Érvénytelen meghívó token');
       setLoading(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   const fetchInvitationDetails = async () => {

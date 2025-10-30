@@ -2,9 +2,6 @@ using BookingSystem.API.Services;
 
 namespace BookingSystem.API.Services
 {
-    /// <summary>
-    /// Background service that runs data retention cleanup tasks on a schedule
-    /// </summary>
     public class DataRetentionHostedService : IHostedService, IDisposable
     {
         private readonly IServiceProvider _serviceProvider;
@@ -23,12 +20,10 @@ namespace BookingSystem.API.Services
         {
             _logger.LogInformation("Data Retention Hosted Service is starting");
 
-            // Run cleanup daily at midnight (00:00)
             var now = DateTime.Now;
-            var midnight = DateTime.Today.AddDays(1); // Next midnight
+            var midnight = DateTime.Today.AddDays(1);
             var initialDelay = midnight - now;
 
-            // Start timer with initial delay to midnight, then repeat every 24 hours
             _timer = new Timer(
                 DoWork,
                 null,
@@ -48,10 +43,8 @@ namespace BookingSystem.API.Services
                 {
                     var dataRetentionService = scope.ServiceProvider.GetRequiredService<IDataRetentionService>();
 
-                    // Run old data cleanup (2 year retention)
                     await dataRetentionService.CleanupOldDataAsync();
 
-                    // Run expired export requests cleanup
                     await dataRetentionService.CleanupExpiredExportRequestsAsync();
 
                     _logger.LogInformation("Data Retention cleanup task completed successfully at {Time}", DateTime.UtcNow);

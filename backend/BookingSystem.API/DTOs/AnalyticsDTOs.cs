@@ -101,7 +101,7 @@ namespace BookingSystem.API.DTOs
     public class CustomerBehaviorDto
     {
         public double AverageBookingsPerCustomer { get; set; }
-        public double AverageTimeBetweenBookings { get; set; } // in days
+        public double AverageTimeBetweenBookings { get; set; }
         public Dictionary<string, int> PreferredDays { get; set; } = new();
         public Dictionary<string, int> PreferredTimeSlots { get; set; } = new();
         public double CancellationRate { get; set; }

@@ -22,7 +22,6 @@ export default function ProvidersPage() {
     try {
       setLoading(true);
 
-      // Fetch both pending and approved providers
       const [pendingResponse, approvedResponse] = await Promise.all([
         adminApi.getPendingProviders(),
         adminApi.getApprovedProviders(),
@@ -68,7 +67,6 @@ export default function ProvidersPage() {
 
   const handleViewDetails = async (provider: ServiceProvider) => {
     try {
-      // Fetch detailed provider info
       const response = await adminApi.getProviderDetails(provider.id);
       setSelectedProvider(response.data.data);
       setShowDetailsModal(true);

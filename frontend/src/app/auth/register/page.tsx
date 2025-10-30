@@ -39,7 +39,6 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Prevent double submission
     if (isSubmitting || isLoading) {
       console.warn('Form submission already in progress');
       return;
@@ -106,11 +105,9 @@ export default function RegisterPage() {
       });
       toast.success('Sikeres regisztráció! A fiókja jóváhagyásra vár.');
 
-      // ServiceProvider goes to registration success page
-      // They cannot login until admin approval
       router.push('/auth/registration-success');
     } catch (error: unknown) {
-      setIsSubmitting(false); // Re-enable submission only on error
+      setIsSubmitting(false);
 
       let errorMessage = 'Regisztráció sikertelen';
 
@@ -119,7 +116,7 @@ export default function RegisterPage() {
           errorMessage = 'Biztonsági hiba történt. Kérjük frissítse az oldalt és próbálja újra.';
         } else if (error.message.includes('already in progress')) {
           errorMessage = 'Regisztráció már folyamatban van. Kérjük várjon.';
-          return; // Don't show error toast for duplicate requests
+          return;
         } else if ('response' in error &&
           typeof error.response === 'object' && error.response !== null &&
           'data' in error.response && typeof error.response.data === 'object' &&

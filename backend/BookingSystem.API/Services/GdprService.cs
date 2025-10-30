@@ -37,7 +37,6 @@ namespace BookingSystem.API.Services
 
         public async Task<DataExportRequest> RequestDataExportAsync(string userId)
         {
-            // Check if there's already a pending request
             var existingRequest = await _context.DataExportRequests
                 .Where(r => r.UserId == userId && r.Status == "Pending")
                 .FirstOrDefaultAsync();
@@ -58,10 +57,8 @@ namespace BookingSystem.API.Services
             _context.DataExportRequests.Add(request);
             await _context.SaveChangesAsync();
 
-            // Log the request
             await LogDataProcessingAsync(userId, "EXPORT_REQUEST", "Profile", "User requested data export", "", "");
 
-            // Start background processing
             _ = Task.Run(async () => await ProcessDataExportAsync(request.Id));
 
             return request;
@@ -75,7 +72,6 @@ namespace BookingSystem.API.Services
 
             var export = new UserDataExport();
 
-            // Profile data
             export.Profile = new UserProfile
             {
                 Id = user.Id,
@@ -87,10 +83,8 @@ namespace BookingSystem.API.Services
                 IsActive = user.IsActive
             };
 
-            // Guest Bookings data - users no longer have customer bookings, only service providers
             export.Bookings = new List<BookingData>();
 
-            // Service Provider data (if applicable)
             var serviceProvider = await _context.ServiceProviders
                 .Include(sp => sp.Services)
                 .FirstOrDefaultAsync(sp => sp.UserId == userId);
@@ -122,13 +116,11 @@ namespace BookingSystem.API.Services
                 }).ToList();
             }
 
-            // Consent records
             export.Consents = await _context.ConsentRecords
                 .Where(c => c.UserId == userId)
                 .OrderByDescending(c => c.ConsentedAt)
                 .ToListAsync();
 
-            // Processing logs (last 100 entries)
             export.ProcessingLogs = await _context.DataProcessingLogs
                 .Where(l => l.UserId == userId)
                 .OrderByDescending(l => l.Timestamp)
@@ -151,19 +143,15 @@ namespace BookingSystem.API.Services
             
             try
             {
-                // Log the deletion request
                 await LogDataProcessingAsync(userId, "DELETE_REQUEST", "Profile", $"User requested data deletion. Reason: {reason}", "", "");
 
-                // Users no longer have customer bookings - only guest bookings exist
 
-                // Delete or anonymize service provider data
                 var serviceProvider = await _context.ServiceProviders
                     .Include(sp => sp.Services)
                     .FirstOrDefaultAsync(sp => sp.UserId == userId);
 
                 if (serviceProvider != null)
                 {
-                    // Check if there are active guest bookings
                     var activeGuestBookingIds = await _context.GuestBookings
                         .Where(gb => serviceProvider.Services.Select(s => s.Id).Contains(gb.ServiceId)
                             && (gb.Status == BookingStatus.Confirmed || gb.Status == BookingStatus.Pending))
@@ -172,7 +160,6 @@ namespace BookingSystem.API.Services
 
                     if (activeGuestBookingIds.Any())
                     {
-                        // Anonymize instead of delete to preserve booking integrity
                         serviceProvider.BusinessName = "[Deleted Service Provider]";
                         serviceProvider.Description = "[Account deleted by user]";
                         serviceProvider.Address = "[Deleted]";
@@ -182,25 +169,20 @@ namespace BookingSystem.API.Services
                     }
                     else
                     {
-                        // Safe to delete - no active bookings
                         _context.Services.RemoveRange(serviceProvider.Services);
                         _context.ServiceProviders.Remove(serviceProvider);
                     }
                 }
 
-                // Delete consent records
                 var consents = await _context.ConsentRecords.Where(c => c.UserId == userId).ToListAsync();
                 _context.ConsentRecords.RemoveRange(consents);
 
-                // Delete export requests
                 var exports = await _context.DataExportRequests.Where(e => e.UserId == userId).ToListAsync();
                 _context.DataExportRequests.RemoveRange(exports);
 
-                // Delete processing logs (keep for audit trail - optional based on requirements)
                 var logs = await _context.DataProcessingLogs.Where(l => l.UserId == userId).ToListAsync();
                 _context.DataProcessingLogs.RemoveRange(logs);
 
-                // Finally, delete the user account
                 var user = await _context.Users.FindAsync(userId);
                 if (user != null)
                 {
@@ -269,11 +251,9 @@ namespace BookingSystem.API.Services
 
                 var exportData = await GenerateDataExportAsync(request.UserId);
                 
-                // In a real application, you would save this to a secure file storage
-                // For now, we'll just mark it as completed
                 request.Status = "Completed";
                 request.CompletedAt = DateTime.UtcNow;
-                request.FileUrl = $"/api/gdpr/export/{request.Id}"; // Virtual URL for download
+                request.FileUrl = $"/api/gdpr/export/{request.Id}";
 
                 await _context.SaveChangesAsync();
 

@@ -10,7 +10,6 @@ namespace BookingSystem.API.Services
             TimeSpan startTime,
             string? excludeBookingId = null);
 
-        // KP-03: Authorization check for TeamMembers and ServiceProviders
         Task<bool> CanUserManageServiceProviderAsync(string userId, string serviceProviderId);
     }
 

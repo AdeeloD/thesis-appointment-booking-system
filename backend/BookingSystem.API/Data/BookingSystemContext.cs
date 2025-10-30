@@ -32,13 +32,11 @@ namespace BookingSystem.API.Data
                 entity.HasIndex(e => e.IsDeleted);
                 entity.HasIndex(e => new { e.IsDeleted, e.IsActive });
 
-                // User → ServiceProvider: Many:1 relationship (több User, egy ServiceProvider)
                 entity.HasOne(u => u.ServiceProvider)
                     .WithMany(sp => sp.TeamMembers)
                     .HasForeignKey(u => u.ServiceProviderId)
                     .OnDelete(DeleteBehavior.SetNull);
 
-                // User → GuestBooking: Assigned guest bookings (1:N)
                 entity.HasMany(u => u.AssignedGuestBookings)
                     .WithOne(gb => gb.AssignedToUser)
                     .HasForeignKey(gb => gb.AssignedToUserId)
@@ -55,13 +53,11 @@ namespace BookingSystem.API.Data
                 entity.HasIndex(sp => new { sp.IsDeleted, sp.IsApproved });
                 entity.HasIndex(sp => new { sp.BusinessName, sp.City });
 
-                // ServiceProvider → User (Owner): 1:1 relationship
                 entity.HasOne(sp => sp.Owner)
                     .WithOne()
                     .HasForeignKey<Models.ServiceProvider>(sp => sp.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
 
-                // ServiceProvider → User (TeamMembers): 1:N relationship (configured in User entity)
 
                 entity.HasMany(sp => sp.Services)
                     .WithOne(s => s.ServiceProvider)
@@ -84,24 +80,20 @@ namespace BookingSystem.API.Data
                 entity.HasIndex(s => new { s.IsDeleted, s.IsActive });
                 entity.HasIndex(s => new { s.ServiceProviderId, s.IsActive, s.IsDeleted });
 
-                // Price history relationship
                 entity.HasMany(s => s.PriceHistory)
                     .WithOne(ph => ph.Service)
                     .HasForeignKey(ph => ph.ServiceId)
                     .OnDelete(DeleteBehavior.Cascade);
 
-                // Database constraint for price precision
                 entity.ToTable(t => t.HasCheckConstraint("CK_Service_PricePositive",
                     "\"Price\" > 0"));
             });
 
             builder.Entity<WorkingHours>(entity =>
             {
-                // Removed unique constraint to allow multiple working hour intervals per day
                 entity.HasIndex(wh => new { wh.ServiceProviderId, wh.DayOfWeek });
                 entity.HasIndex(wh => new { wh.ServiceProviderId, wh.IsActive });
 
-                // Check constraint: EndTime must be after StartTime
                 entity.ToTable(t => t.HasCheckConstraint("CK_WorkingHours_EndTimeAfterStartTime",
                     "\"EndTime\" > \"StartTime\""));
             });
@@ -124,7 +116,6 @@ namespace BookingSystem.API.Data
                     .HasForeignKey(gb => gb.ServiceId)
                     .OnDelete(DeleteBehavior.Restrict);
 
-                // GuestBooking → User: Assigned to relationship (configured in User entity)
 
                 entity.ToTable(t => t.HasCheckConstraint("CK_GuestBooking_EndTimeAfterStartTime",
                     "\"EndTime\" > \"StartTime\""));
@@ -142,7 +133,6 @@ namespace BookingSystem.API.Data
                 entity.HasIndex(ph => ph.EffectiveFrom);
                 entity.HasIndex(ph => new { ph.ServiceId, ph.EffectiveFrom });
 
-                // Database constraint for price precision
                 entity.ToTable(t => t.HasCheckConstraint("CK_ServicePriceHistory_PricePositive",
                     "\"Price\" > 0"));
             });

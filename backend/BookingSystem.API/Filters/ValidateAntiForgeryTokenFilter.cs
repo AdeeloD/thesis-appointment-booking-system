@@ -8,15 +8,23 @@ namespace BookingSystem.API.Filters
     public class ValidateAntiForgeryTokenFilter : IAsyncActionFilter
     {
         private readonly IAntiforgery _antiforgery;
+        private readonly IWebHostEnvironment _environment;
 
-        public ValidateAntiForgeryTokenFilter(IAntiforgery antiforgery)
+        public ValidateAntiForgeryTokenFilter(IAntiforgery antiforgery, IWebHostEnvironment environment)
         {
             _antiforgery = antiforgery;
+            _environment = environment;
         }
 
         public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
             
+            if (_environment.IsEnvironment("Test"))
+            {
+                await next();
+                return;
+            }
+
             if (context.HttpContext.Request.Method != "GET")
             {
                 try

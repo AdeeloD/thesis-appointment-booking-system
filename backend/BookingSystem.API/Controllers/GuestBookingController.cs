@@ -84,13 +84,11 @@ namespace BookingSystem.API.Controllers
         {
             try
             {
-                // Parse date string
                 if (!DateTime.TryParse(date, out var parsedDate))
                 {
                     return BadRequest(ApiResponseDto<List<string>>.ErrorResponse("Invalid date format. Use YYYY-MM-DD"));
                 }
 
-                // Convert to UTC to avoid PostgreSQL issues
                 var dateUtc = DateTime.SpecifyKind(parsedDate.Date, DateTimeKind.Utc);
 
                 var service = await _context.Services
@@ -114,7 +112,6 @@ namespace BookingSystem.API.Controllers
                     return Ok(ApiResponseDto<List<string>>.SuccessResponse(new List<string>()));
                 }
 
-                // Get existing guest bookings for the date
                 var existingBookings = await _context.GuestBookings
                     .Where(gb => gb.ServiceId == serviceId &&
                                 gb.AppointmentDate >= dateUtc &&
@@ -123,7 +120,6 @@ namespace BookingSystem.API.Controllers
                     .Select(gb => new { gb.StartTime, gb.EndTime })
                     .ToListAsync();
 
-                // Generate time slots for all working hours intervals
                 var availableSlots = new List<string>();
                 var duration = TimeSpan.FromMinutes(service.Duration);
 
@@ -136,7 +132,6 @@ namespace BookingSystem.API.Controllers
                     {
                         var slotEndTime = currentTime.Add(duration);
 
-                        // Check if slot is available
                         bool isAvailable = !existingBookings.Any(booking =>
                             (currentTime < booking.EndTime && slotEndTime > booking.StartTime));
 
@@ -149,7 +144,7 @@ namespace BookingSystem.API.Controllers
                             }
                         }
 
-                        currentTime = currentTime.Add(TimeSpan.FromMinutes(30)); // 30 minute intervals
+                        currentTime = currentTime.Add(TimeSpan.FromMinutes(30));
                     }
                 }
 
@@ -169,7 +164,6 @@ namespace BookingSystem.API.Controllers
                 _logger.LogInformation("CreateBooking request started for service {ServiceId}", request.ServiceId);
                 _logger.LogDebug("StartTime received: {StartTime}", request.StartTime);
 
-                // Parse start time
                 if (!TimeSpan.TryParse(request.StartTime, out var startTime))
                 {
                     _logger.LogWarning("Failed to parse StartTime: {StartTime}", request.StartTime);
@@ -178,7 +172,6 @@ namespace BookingSystem.API.Controllers
 
                 _logger.LogDebug("StartTime parsed successfully: {StartTime}", startTime);
 
-                // Validate booking using the validation service
                 var validationResult = await _bookingValidationService.ValidateBookingAsync(
                     request.ServiceId,
                     request.AppointmentDate,
@@ -189,11 +182,9 @@ namespace BookingSystem.API.Controllers
                     return BadRequest(ApiResponseDto<GuestBookingDto>.ErrorResponse(validationResult.ErrorMessage));
                 }
 
-                // Use transaction for race condition protection
                 using var transaction = await _context.Database.BeginTransactionAsync();
                 try
                 {
-                    // Double-check validation within transaction to prevent race conditions
                     var finalValidation = await _bookingValidationService.ValidateBookingAsync(
                         request.ServiceId,
                         request.AppointmentDate,
@@ -205,7 +196,6 @@ namespace BookingSystem.API.Controllers
                         return BadRequest(ApiResponseDto<GuestBookingDto>.ErrorResponse(finalValidation.ErrorMessage));
                     }
 
-                    // Get service information for the booking
                     var service = await _context.Services
                         .Include(s => s.ServiceProvider)
                             .ThenInclude(sp => sp.Owner)
@@ -228,7 +218,7 @@ namespace BookingSystem.API.Controllers
                         EndTime = finalValidation.EndTime!.Value,
                         Notes = request.Notes,
                         Status = BookingStatus.Pending,
-                        BookedPrice = service.Price // KR-02: Store current price at booking time
+                        BookedPrice = service.Price
                     };
 
                     _context.GuestBookings.Add(guestBooking);
@@ -236,7 +226,6 @@ namespace BookingSystem.API.Controllers
 
                     _logger.LogInformation("Booking {BookingId} saved to database successfully for customer {CustomerEmail}", guestBooking.Id, guestBooking.CustomerEmail);
 
-                    // Send email notifications
                     _logger.LogDebug("Creating booking email data for booking {BookingId}", guestBooking.Id);
 
                     var bookingEmailData = new BookingEmailData
@@ -254,7 +243,6 @@ namespace BookingSystem.API.Controllers
                         Notes = guestBooking.Notes
                     };
 
-                    // Send confirmation email to guest
                     _ = Task.Run(async () =>
                     {
                         await _emailService.SendBookingConfirmationAsync(
@@ -264,7 +252,6 @@ namespace BookingSystem.API.Controllers
                         );
                     });
 
-                    // Send notification to service provider
                     _ = Task.Run(async () =>
                     {
                         await _emailService.SendServiceProviderNotificationAsync(
@@ -489,7 +476,6 @@ namespace BookingSystem.API.Controllers
         {
             try
             {
-                // KP-02: Fix N+1 query - include ServiceProvider and Owner in single query
                 var bookings = await _context.GuestBookings
                     .Include(gb => gb.Service)
                         .ThenInclude(s => s.ServiceProvider)

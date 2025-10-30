@@ -15,7 +15,6 @@ export interface VarmeData {
   [countyName: string]: CountyData;
 }
 
-// Get all city names from all counties
 export function getAllCities(): string[] {
   const cities: string[] = [];
   const data = varmeData as VarmeData;
@@ -29,13 +28,11 @@ export function getAllCities(): string[] {
   return cities.sort();
 }
 
-// Get all counties
 export function getCounties(): string[] {
   const data = varmeData as VarmeData;
   return Object.keys(data).sort();
 }
 
-// Get cities by county
 export function getCitiesByCounty(countyName: string): string[] {
   const data = varmeData as VarmeData;
   const county = data[countyName];
@@ -43,7 +40,6 @@ export function getCitiesByCounty(countyName: string): string[] {
   return Object.keys(county).sort();
 }
 
-// Get city data
 export function getCityData(cityName: string): CityData | null {
   const data = varmeData as VarmeData;
   for (const county of Object.values(data)) {

@@ -28,7 +28,6 @@ export default function LoginPage() {
       await login(formData.email, formData.password);
       toast.success('Sikeres bejelentkezés!');
 
-      // Role-based redirect after login
       const { user } = useAuthStore.getState();
       if (user) {
         switch (user.role) {
@@ -36,7 +35,6 @@ export default function LoginPage() {
             router.push('/admin/dashboard');
             break;
           case 'ServiceProvider':
-            // Check approval status for service providers (treat null/undefined as not approved)
             if (user.isApproved !== true) {
               router.push('/pending-approval');
             } else {
@@ -44,8 +42,6 @@ export default function LoginPage() {
             }
             break;
           case 'TeamMember':
-            // Team members access provider dashboard with limited permissions
-            // Check if their service provider is approved (treat null/undefined as not approved)
             if (user.serviceProvider?.isApproved !== true) {
               router.push('/pending-approval');
             } else {

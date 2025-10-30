@@ -45,7 +45,7 @@ namespace BookingSystem.API.Controllers
                 var query = _context.Services
                     .Include(s => s.ServiceProvider)
                         .ThenInclude(sp => sp.Owner)
-                    .Where(s => s.ServiceProvider.IsApproved) // Only show services from approved providers
+                    .Where(s => s.ServiceProvider.IsApproved)
                     .AsQueryable();
 
                 if (activeOnly)
@@ -118,14 +118,12 @@ namespace BookingSystem.API.Controllers
                     return Unauthorized(ApiResponseDto<ServiceDto>.ErrorResponse("User not authenticated"));
                 }
 
-                // TeamMembers cannot create services
                 if (userRoles.Contains("TeamMember"))
                 {
                     return StatusCode(403, ApiResponseDto<ServiceDto>.ErrorResponse(
                         "Team members do not have permission to create services"));
                 }
 
-                // Get the user's service provider profile
                 var serviceProvider = await _context.ServiceProviders
                     .FirstOrDefaultAsync(sp => sp.UserId == userId);
 
@@ -159,7 +157,6 @@ namespace BookingSystem.API.Controllers
                 _context.Services.Add(service);
                 await _context.SaveChangesAsync();
 
-                // KR-01: Record initial price in price history
                 var priceHistory = new ServicePriceHistory
                 {
                     ServiceId = service.Id,
@@ -171,7 +168,6 @@ namespace BookingSystem.API.Controllers
                 _context.ServicePriceHistories.Add(priceHistory);
                 await _context.SaveChangesAsync();
 
-                // Load the service without the circular reference
                 var createdService = await _context.Services
                     .FirstOrDefaultAsync(s => s.Id == service.Id);
 
@@ -203,24 +199,20 @@ namespace BookingSystem.API.Controllers
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
 
-                // TeamMembers cannot modify services
                 if (userRole == "TeamMember")
                 {
                     return StatusCode(403, ApiResponseDto<ServiceDto>.ErrorResponse(
                         "Team members do not have permission to modify services"));
                 }
 
-                // Check authorization
                 if (userRole != "Admin" && service.ServiceProvider.UserId != userId)
                 {
                     return Forbid();
                 }
 
-                // Track price changes for history
                 bool priceChanged = false;
                 decimal? newPrice = null;
 
-                // Update fields
                 if (!string.IsNullOrEmpty(updateDto.Name))
                     service.Name = updateDto.Name;
                 if (!string.IsNullOrEmpty(updateDto.Description))
@@ -240,7 +232,6 @@ namespace BookingSystem.API.Controllers
 
                 await _context.SaveChangesAsync();
 
-                // KR-01: Record price change in history
                 if (priceChanged && newPrice.HasValue)
                 {
                     var priceHistory = new ServicePriceHistory
@@ -282,7 +273,6 @@ namespace BookingSystem.API.Controllers
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
 
-                // Check authorization
                 if (userRole != "Admin" && service.ServiceProvider.UserId != userId)
                 {
                     return Forbid();
@@ -316,7 +306,6 @@ namespace BookingSystem.API.Controllers
                     return NotFound(ApiResponseDto<AvailableSlotsDto>.ErrorResponse("Service not found"));
                 }
 
-                // Get working hours for the day
                 var dayOfWeek = (int)date.DayOfWeek;
                 var workingHours = service.ServiceProvider.WorkingHours
                     .FirstOrDefault(wh => wh.DayOfWeek == dayOfWeek && wh.IsActive);
@@ -327,7 +316,6 @@ namespace BookingSystem.API.Controllers
                         new AvailableSlotsDto { Date = date.ToString("yyyy-MM-dd"), Slots = new List<TimeSlotDto>() }));
                 }
 
-                // Get existing guest bookings for the day
                 var allBookings = await _context.GuestBookings
                     .Where(gb => gb.ServiceId == id &&
                                 gb.AppointmentDate.Date == date.Date &&
@@ -335,7 +323,6 @@ namespace BookingSystem.API.Controllers
                     .Select(gb => new { gb.StartTime, gb.EndTime })
                     .ToListAsync();
 
-                // Generate time slots
                 var slots = new List<TimeSlotDto>();
                 var currentTime = workingHours.StartTime;
                 var serviceDuration = TimeSpan.FromMinutes(service.Duration);
@@ -354,7 +341,7 @@ namespace BookingSystem.API.Controllers
                         IsAvailable = isAvailable
                     });
 
-                    currentTime = currentTime.Add(TimeSpan.FromMinutes(30)); // 30-minute intervals
+                    currentTime = currentTime.Add(TimeSpan.FromMinutes(30));
                 }
 
                 var availableSlots = new AvailableSlotsDto

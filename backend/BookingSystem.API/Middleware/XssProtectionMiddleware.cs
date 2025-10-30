@@ -17,7 +17,6 @@ namespace BookingSystem.API.Middleware
             _next = next;
             _sanitizer = new HtmlSanitizer();
 
-            // Configure allowed tags and attributes
             _sanitizer.AllowedTags.Clear();
             _sanitizer.AllowedTags.Add("p");
             _sanitizer.AllowedTags.Add("br");
@@ -30,7 +29,6 @@ namespace BookingSystem.API.Middleware
 
         public async Task InvokeAsync(HttpContext context)
         {
-            // Only sanitize POST, PUT, PATCH requests with JSON content
             if ((context.Request.Method == "POST" ||
                  context.Request.Method == "PUT" ||
                  context.Request.Method == "PATCH") &&
@@ -51,7 +49,6 @@ namespace BookingSystem.API.Middleware
                     }
                     catch
                     {
-                        // If sanitization fails, continue with original body
                         context.Request.Body.Position = 0;
                     }
                 }
@@ -113,10 +110,9 @@ namespace BookingSystem.API.Middleware
                         skipSanitizationFields.Any(f =>
                             propertyName.Equals(f, StringComparison.OrdinalIgnoreCase)))
                     {
-                        return stringValue; // Return unchanged
+                        return stringValue;
                     }
 
-                    // Only sanitize user-generated content: name, description, notes, address
                     return _sanitizer.Sanitize(stringValue);
 
                 case JsonValueKind.Number:

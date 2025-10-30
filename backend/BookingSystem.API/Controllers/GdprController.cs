@@ -102,8 +102,6 @@ namespace BookingSystem.API.Controllers
                     return Unauthorized();
                 }
 
-                // In a real application, you would retrieve the file from storage
-                // For now, we'll generate it on-the-fly
                 var exportData = await _gdprService.GenerateDataExportAsync(userId);
 
                 await LogDataProcessing(userId, "EXPORT_DOWNLOAD", "Profile", $"User downloaded data export {requestId}");
@@ -285,7 +283,6 @@ namespace BookingSystem.API.Controllers
 
         private string GetClientIpAddress()
         {
-            // Check for forwarded IP addresses (when behind proxy/load balancer)
             var forwardedFor = Request.Headers["X-Forwarded-For"].FirstOrDefault();
             if (!string.IsNullOrEmpty(forwardedFor))
             {
@@ -298,14 +295,13 @@ namespace BookingSystem.API.Controllers
                 return realIp;
             }
 
-            // Fall back to connection remote IP
             return HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown";
         }
     }
 
     public class ConsentDto
     {
-        public string ConsentType { get; set; } = string.Empty; // "DataProcessing", "Marketing", "Analytics"
+        public string ConsentType { get; set; } = string.Empty;
         public bool IsConsented { get; set; }
     }
 

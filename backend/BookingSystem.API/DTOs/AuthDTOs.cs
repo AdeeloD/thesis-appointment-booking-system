@@ -35,7 +35,6 @@ namespace BookingSystem.API.DTOs
         [Required]
         public UserRole Role { get; set; }
 
-        // Company details for service providers
         public string? CompanyName { get; set; }
         public string? CompanyCity { get; set; }
         public string? CompanyAddress { get; set; }

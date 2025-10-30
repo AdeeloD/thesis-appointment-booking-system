@@ -19,7 +19,6 @@ namespace BookingSystem.API.DTOs
         public bool IsApproved { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
-        // Removed User property to avoid circular reference
         public string UserEmail { get; set; } = string.Empty;
         public string UserFirstName { get; set; } = string.Empty;
         public string UserLastName { get; set; } = string.Empty;

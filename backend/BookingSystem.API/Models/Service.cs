@@ -34,7 +34,6 @@ namespace BookingSystem.API.Models
         [StringLength(100)]
         public string Category { get; set; } = string.Empty;
 
-        // Audit fields
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
@@ -45,7 +44,6 @@ namespace BookingSystem.API.Models
         [StringLength(450)]
         public string? UpdatedByUserId { get; set; }
 
-        // Soft delete
         public bool IsDeleted { get; set; } = false;
 
         public DateTime? DeletedAt { get; set; }
@@ -53,7 +51,6 @@ namespace BookingSystem.API.Models
         [StringLength(450)]
         public string? DeletedByUserId { get; set; }
 
-        // Navigation properties
         public ServiceProvider ServiceProvider { get; set; } = null!;
 
         public ICollection<ServicePriceHistory> PriceHistory { get; set; } = new List<ServicePriceHistory>();

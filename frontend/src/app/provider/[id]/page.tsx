@@ -41,7 +41,7 @@ export default function ProviderProfilePage() {
       fetchProviderProfile();
       fetchProviderServices();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, [providerId]);
 
   const fetchProviderProfile = async () => {

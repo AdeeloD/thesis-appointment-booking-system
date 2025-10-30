@@ -105,7 +105,6 @@ export default function BookingTable({ bookings, onBookingAction }: BookingTable
       );
     }
 
-    // For completed and cancelled bookings, still show details button
     return (
       <button
         onClick={() => setSelectedBooking(booking)}

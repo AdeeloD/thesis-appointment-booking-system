@@ -27,7 +27,6 @@ export default function DateTimeSelection({
     if (selectedDate && serviceId) {
       fetchAvailableSlots();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedDate, serviceId]);
 
   const fetchAvailableSlots = async () => {
@@ -58,7 +57,7 @@ export default function DateTimeSelection({
 
   const handleDateChange = (date: string) => {
     onDateSelect(date);
-    onTimeSelect(''); // Reset selected time when date changes
+    onTimeSelect('');
   };
 
   return (

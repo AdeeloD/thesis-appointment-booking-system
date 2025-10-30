@@ -6,7 +6,7 @@ export interface User {
   role: UserRole;
   isActive: boolean;
   isApproved?: boolean;
-  serviceProviderId?: string;  // KP-06: Added for TeamMember role
+  serviceProviderId?: string;
   createdAt: string;
   updatedAt: string;
   serviceProvider?: ServiceProvider;
@@ -30,7 +30,7 @@ export interface ServiceProvider {
   category?: string;
   taxNumber?: string;
   legalForm?: string;
-  timeZone?: string;  // KP-06: Added timezone support
+  timeZone?: string;
   isApproved: boolean;
   services?: Service[];
   workingHours?: WorkingHours[];
@@ -53,7 +53,7 @@ export interface Service {
   createdAt: string;
   updatedAt: string;
   serviceProvider?: ServiceProvider;
-  priceHistory?: ServicePriceHistory[];  // KP-06: Added price history tracking
+  priceHistory?: ServicePriceHistory[];
 }
 
 export interface WorkingHours {
@@ -88,7 +88,7 @@ export enum BookingStatus {
   CONFIRMED = 'Confirmed',
   CANCELLED = 'Cancelled',
   COMPLETED = 'Completed',
-  REJECTED = 'Rejected'  // KP-06: Added Rejected status
+  REJECTED = 'Rejected'
 }
 
 export interface BookingRequest {
@@ -162,7 +162,6 @@ export interface AdminStats {
   newProvidersThisMonth: number;
 }
 
-// KP-06: Added GuestBooking interface for guest booking system
 export interface GuestBooking {
   id: string;
   serviceId: string;
@@ -176,13 +175,12 @@ export interface GuestBooking {
   notes?: string;
   cancellationReason?: string;
   rejectionReason?: string;
-  bookedPrice: number;  // KP-06: Price at time of booking (KR-02)
+  bookedPrice: number;
   createdAt: string;
   updatedAt: string;
   service?: Service;
 }
 
-// KP-06: Added ServicePriceHistory interface for price tracking
 export interface ServicePriceHistory {
   id: string;
   serviceId: string;

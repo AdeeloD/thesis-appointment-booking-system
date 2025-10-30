@@ -83,7 +83,6 @@ builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddFluentValidationClientsideAdapters();
 
-// Register custom antiforgery filter for API controllers
 builder.Services.AddScoped<BookingSystem.API.Filters.ValidateAntiForgeryTokenFilter>();
 
 builder.Services.AddAntiforgery(options =>
@@ -91,18 +90,19 @@ builder.Services.AddAntiforgery(options =>
     options.HeaderName = "X-XSRF-TOKEN";
     options.Cookie.Name = "XSRF-TOKEN";
     options.Cookie.HttpOnly = false;
-    // In development, allow HTTP; in production, require HTTPS
-    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+    options.Cookie.SecurePolicy = (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Test"))
         ? CookieSecurePolicy.None
         : CookieSecurePolicy.Always;
-    // Use Lax instead of Strict to allow cross-origin requests in development
-    options.Cookie.SameSite = builder.Environment.IsDevelopment()
+    options.Cookie.SameSite = (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Test"))
         ? SameSiteMode.Lax
         : SameSiteMode.Strict;
 });
 
-builder.Services.AddDbContext<BookingSystemContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+if (!builder.Environment.IsEnvironment("Test"))
+{
+    builder.Services.AddDbContext<BookingSystemContext>(options =>
+        options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+}
 
 builder.Services.AddIdentity<User, IdentityRole>(options =>
 {
@@ -156,7 +156,6 @@ builder.Services.AddScoped<IGdprService, GdprService>();
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 builder.Services.AddScoped<IDataRetentionService, DataRetentionService>();
 
-// Background service for automatic data retention cleanup
 builder.Services.AddHostedService<DataRetentionHostedService>();
 
 builder.Services.AddMemoryCache();
@@ -253,7 +252,14 @@ using (var scope = app.Services.CreateScope())
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-        await context.Database.MigrateAsync();
+        if (app.Environment.IsEnvironment("Test"))
+        {
+            await context.Database.EnsureCreatedAsync();
+        }
+        else
+        {
+            await context.Database.MigrateAsync();
+        }
 
         var roles = new[] { "Admin", "ServiceProvider", "TeamMember" };
         foreach (var roleName in roles)
@@ -311,3 +317,5 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.Run();
+
+public partial class Program { }

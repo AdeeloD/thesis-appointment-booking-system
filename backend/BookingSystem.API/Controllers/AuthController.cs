@@ -35,7 +35,6 @@ namespace BookingSystem.API.Controllers
         {
             try
             {
-                // KR-07: Extract IP address and User Agent for GDPR logging
                 var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "";
                 var userAgent = HttpContext.Request.Headers["User-Agent"].ToString();
 
@@ -65,7 +64,6 @@ namespace BookingSystem.API.Controllers
         {
             try
             {
-                // KR-07: Extract IP address and User Agent for GDPR logging
                 var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "";
                 var userAgent = HttpContext.Request.Headers["User-Agent"].ToString();
 
@@ -101,7 +99,6 @@ namespace BookingSystem.API.Controllers
                     return NotFound(ApiResponseDto<UserDto>.ErrorResponse("User not found"));
                 }
 
-                // KP-01: Use helper method to map user to DTO
                 var userDto = await MapUserToDtoAsync(user);
                 return Ok(ApiResponseDto<UserDto>.SuccessResponse(userDto));
             }
@@ -136,7 +133,6 @@ namespace BookingSystem.API.Controllers
                     return NotFound(ApiResponseDto<AuthResponseDto>.ErrorResponse("User not found"));
                 }
 
-                // KP-01: Use helper method to map user to DTO
                 var token = await _authService.GenerateJwtTokenAsync(user);
                 var userDto = await MapUserToDtoAsync(user);
 
@@ -173,7 +169,6 @@ namespace BookingSystem.API.Controllers
                     return NotFound(ApiResponseDto<string>.ErrorResponse("User not found"));
                 }
 
-                // Check if user has a service provider profile and delete it first along with related data
                 var serviceProvider = await _context.ServiceProviders
                     .Include(sp => sp.Services)
                     .Include(sp => sp.WorkingHours)
@@ -181,7 +176,6 @@ namespace BookingSystem.API.Controllers
 
                 if (serviceProvider != null)
                 {
-                    // Delete all related guest bookings for this service provider's services
                     foreach (var service in serviceProvider.Services)
                     {
                         var guestBookings = await _context.GuestBookings
@@ -190,17 +184,13 @@ namespace BookingSystem.API.Controllers
                         _context.GuestBookings.RemoveRange(guestBookings);
                     }
 
-                    // Delete working hours
                     _context.WorkingHours.RemoveRange(serviceProvider.WorkingHours);
 
-                    // Delete services
                     _context.Services.RemoveRange(serviceProvider.Services);
 
-                    // Delete service provider profile
                     _context.ServiceProviders.Remove(serviceProvider);
                 }
 
-                // Delete the user account
                 var result = await _userManager.DeleteAsync(user);
                 if (result.Succeeded)
                 {
@@ -219,7 +209,6 @@ namespace BookingSystem.API.Controllers
             }
         }
 
-        // KP-01: Helper methods to reduce code duplication
         private async Task<UserDto> MapUserToDtoAsync(User user)
         {
             Models.ServiceProvider? teamMemberProvider = null;

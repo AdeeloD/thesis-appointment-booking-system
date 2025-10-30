@@ -24,22 +24,17 @@ export default function ServicesPage() {
     if (user) {
       fetchServices();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const fetchServices = useCallback(async () => {
     try {
       setLoading(true);
 
-      // For TeamMember, use the serviceProvider from user object
-      // For ServiceProvider, fetch from API using userId
       let userProvider: ServiceProvider | null = null;
 
       if (user?.serviceProvider) {
-        // User already has serviceProvider data (ServiceProvider or TeamMember)
         userProvider = user.serviceProvider;
       } else if (user?.role === 'ServiceProvider') {
-        // Fallback: fetch provider data from API
         const providerResponse = await serviceProviderApi.getAll(1, 10, false);
         const paginatedData = unwrapApiResponse(providerResponse);
         const providers = paginatedData.data || paginatedData;
@@ -61,7 +56,6 @@ export default function ServicesPage() {
   }, [user]);
 
   const handleAddService = async (serviceData: Partial<Service>) => {
-    // TeamMembers cannot add services
     if (user?.role === 'TeamMember') {
       toast.error('Munkatársak nem adhatnak hozzá szolgáltatásokat');
       return;
@@ -90,7 +84,6 @@ export default function ServicesPage() {
   };
 
   const handleEditService = async (serviceId: string, serviceData: Partial<Service>) => {
-    // TeamMembers cannot edit services
     if (user?.role === 'TeamMember') {
       toast.error('Munkatársak nem módosíthatják a szolgáltatásokat');
       return;
@@ -111,7 +104,6 @@ export default function ServicesPage() {
   };
 
   const handleDeleteService = async (serviceId: string) => {
-    // TeamMembers cannot delete services
     if (user?.role === 'TeamMember') {
       toast.error('Munkatársak nem törölhetnek szolgáltatásokat');
       return;

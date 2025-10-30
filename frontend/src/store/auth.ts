@@ -46,7 +46,6 @@ export const useAuthStore = create<AuthState>()(
           const userStr = localStorage.getItem('user');
           const tokenExpiry = localStorage.getItem('tokenExpiry');
 
-          // Check if token is valid and not expired
           if (token && userStr && tokenExpiry) {
             const expiryDate = new Date(tokenExpiry);
             const now = new Date();
@@ -67,7 +66,6 @@ export const useAuthStore = create<AuthState>()(
             }
           }
 
-          // Clear invalid or expired auth data
           localStorage.removeItem('token');
           localStorage.removeItem('user');
           localStorage.removeItem('tokenExpiry');
@@ -111,7 +109,6 @@ export const useAuthStore = create<AuthState>()(
           const response = await authApi.register(userData);
           const { token, user, expiresAt } = response.data.data;
 
-          // If ServiceProvider, they don't get a token - must wait for approval
           if (userData.role === 'ServiceProvider' && (!token || token === '')) {
             set({
               user: null,
@@ -119,11 +116,9 @@ export const useAuthStore = create<AuthState>()(
               isAuthenticated: false,
               isLoading: false,
             });
-            // Don't store anything in localStorage for unapproved service providers
             return;
           }
 
-          // For other roles, set authentication state
           set({
             user,
             token,
@@ -204,7 +199,6 @@ export const useAuthStore = create<AuthState>()(
     {
       name: 'auth-storage',
       partialize: (state) => ({
-        // Don't persist isAuthenticated to avoid false positive
         user: state.user,
         token: state.token,
       }),

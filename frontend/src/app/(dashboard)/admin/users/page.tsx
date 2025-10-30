@@ -55,7 +55,6 @@ export default function AdminUsersPage() {
     }
 
     fetchUsers();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, currentUser, router, pagination.currentPage, selectedRole, showOnlyProviders, showOnlyPending]);
 
   const fetchUsers = async () => {
@@ -75,7 +74,6 @@ export default function AdminUsersPage() {
       if (response.data.success && response.data.data) {
         const { data: users, totalCount, totalPages } = response.data.data;
 
-        // Filter out admin users from the list - admins shouldn't see themselves or other admins
         const filteredUsers = users.filter((u: User) => u.role !== 'Admin');
 
         setUsers(filteredUsers);

@@ -45,7 +45,6 @@ export default function ProviderSidebar() {
           <nav className="mt-5 flex-1 space-y-1 bg-white px-2" aria-label="Sidebar">
             {navigation
               .filter((item) => {
-                // Hide items marked as hideForTeamMember when user is a TeamMember
                 if (item.hideForTeamMember && user?.role === UserRole.TeamMember) {
                   return false;
                 }

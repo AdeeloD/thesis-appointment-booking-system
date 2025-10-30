@@ -44,20 +44,15 @@ export default function ProviderDashboardPage() {
     if (user) {
       fetchProviderData();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const fetchProviderData = async () => {
     try {
-      // For TeamMember, use the serviceProvider from user object
-      // For ServiceProvider, fetch from API using userId
       let userProvider: ServiceProvider | null = null;
 
       if (user?.serviceProvider) {
-        // User already has serviceProvider data (ServiceProvider or TeamMember)
         userProvider = user.serviceProvider;
       } else if (user?.role === 'ServiceProvider') {
-        // Fallback: fetch provider data from API
         const response = await serviceProviderApi.getAll(1, 10);
         const providers = response.data.data.data || response.data.data;
         userProvider = providers.find((p: ServiceProvider) => p.userId === user?.id);
@@ -66,12 +61,10 @@ export default function ProviderDashboardPage() {
       if (userProvider) {
         setServiceProvider(userProvider);
 
-        // Get actual bookings data for this provider
         try {
           const bookingsResponse = await bookingApi.getProviderBookings(userProvider.id);
           const bookings = bookingsResponse.data.data?.data || bookingsResponse.data.data || [];
 
-          // Calculate real stats from bookings
           const today = new Date();
           const todayBookings = bookings.filter((b: BookingData) =>
             new Date(b.appointmentDate).toDateString() === today.toDateString()
@@ -91,7 +84,6 @@ export default function ProviderDashboardPage() {
             sum + (b.service?.price || 0), 0
           );
 
-          // Fetch services count
           let servicesCount = 0;
           try {
             const servicesResponse = await serviceProviderApi.getById(userProvider.id);
@@ -109,7 +101,6 @@ export default function ProviderDashboardPage() {
           });
         } catch (bookingError) {
           console.error('Failed to fetch bookings:', bookingError);
-          // Set zero stats if booking fetch fails
           setStats({
             todayBookings: 0,
             weeklyBookings: 0,
@@ -118,7 +109,6 @@ export default function ProviderDashboardPage() {
           });
         }
       } else {
-        // User doesn't have a service provider profile yet
         setStats({
           todayBookings: 0,
           weeklyBookings: 0,
@@ -178,7 +168,6 @@ export default function ProviderDashboardPage() {
     },
   ];
 
-  // If provider is not approved, show waiting message (treat null/undefined as not approved)
   if (serviceProvider && serviceProvider.isApproved !== true) {
     return (
       <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4">

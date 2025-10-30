@@ -14,9 +14,6 @@ namespace BookingSystem.API.Controllers
             _antiforgery = antiforgery;
         }
 
-        /// <summary>
-        /// Get CSRF token for the current session
-        /// </summary>
         [HttpGet("token")]
         public IActionResult GetToken()
         {

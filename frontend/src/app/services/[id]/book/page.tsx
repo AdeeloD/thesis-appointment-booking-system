@@ -59,14 +59,12 @@ export default function BookService({ params }: BookingPageProps) {
     }
 
     fetchService();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user, router, unwrappedParams.id]);
 
   useEffect(() => {
     if (selectedDate) {
       fetchAvailableSlots();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedDate]);
 
   const fetchService = async () => {

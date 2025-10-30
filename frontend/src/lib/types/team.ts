@@ -18,7 +18,6 @@ export interface TeamMember {
   isInvitationAccepted: boolean;
   createdAt: string;
   updatedAt: string;
-  // Computed status property
   status: TeamMemberStatus;
 }
 

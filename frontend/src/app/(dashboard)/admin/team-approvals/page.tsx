@@ -22,7 +22,6 @@ export default function TeamApprovalsPage() {
     try {
       setLoading(true);
 
-      // Fetch both pending and approved team members
       const [pendingResponse, approvedResponse] = await Promise.all([
         adminApi.getPendingTeamMembers(),
         adminApi.getApprovedTeamMembers(),
@@ -68,13 +67,11 @@ export default function TeamApprovalsPage() {
 
   const handleViewDetails = async (member: TeamMember) => {
     try {
-      // Fetch detailed member info if needed, or just use the member data we have
       const response = await adminApi.getTeamMemberDetails(member.id);
       setSelectedMember(response.data.data);
       setShowDetailsModal(true);
     } catch (error) {
       console.error('Failed to fetch team member details:', error);
-      // If the endpoint doesn't exist, just use the member data we have
       setSelectedMember(member);
       setShowDetailsModal(true);
     }

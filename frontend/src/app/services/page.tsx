@@ -21,7 +21,6 @@ interface ServiceProvider {
   userEmail: string;
   userFirstName: string;
   userLastName: string;
-  // Legacy support
   firstName?: string;
   lastName?: string;
   email?: string;
@@ -60,7 +59,6 @@ export default function ServicesPage() {
 
   useEffect(() => {
     filterServices();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [services, searchTerm, activeCategory, cityFilter]);
 
   const fetchServices = async () => {
@@ -77,7 +75,6 @@ export default function ServicesPage() {
       if (data.success) {
         setServices(data.data);
       } else {
-        // If the API structure is different, try to handle it
         setServices(data.data || data || []);
       }
     } catch (error) {
@@ -93,14 +90,12 @@ export default function ServicesPage() {
   const filterServices = () => {
     let filtered = services;
 
-    // Filter by category
     if (activeCategory) {
       filtered = filtered.filter(service =>
         service.category.toLowerCase() === activeCategory.toLowerCase()
       );
     }
 
-    // Filter by search term
     if (searchTerm) {
       filtered = filtered.filter(service =>
         service.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -110,7 +105,6 @@ export default function ServicesPage() {
       );
     }
 
-    // Filter by city
     if (cityFilter) {
       filtered = filtered.filter(service =>
         service.serviceProvider?.address?.toLowerCase().includes(cityFilter.toLowerCase())

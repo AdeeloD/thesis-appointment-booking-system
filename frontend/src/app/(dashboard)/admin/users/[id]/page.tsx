@@ -51,7 +51,6 @@ export default function UserDetail({ params }: UserDetailProps) {
     }
 
     fetchUser();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, currentUser, router, unwrappedParams.id]);
 
   const fetchUser = async () => {
@@ -88,7 +87,7 @@ export default function UserDetail({ params }: UserDetailProps) {
       });
 
       if (response.ok) {
-        await fetchUser(); // Refresh user data
+        await fetchUser();
         alert('Szolgáltató sikeresen jóváhagyva!');
       } else {
         const error = await response.json();
@@ -115,7 +114,7 @@ export default function UserDetail({ params }: UserDetailProps) {
       });
 
       if (response.ok) {
-        await fetchUser(); // Refresh user data
+        await fetchUser();
         alert('Szolgáltató elutasítva!');
       } else {
         const error = await response.json();

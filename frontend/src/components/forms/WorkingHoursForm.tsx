@@ -95,7 +95,7 @@ export default function WorkingHoursForm({ serviceProviderId, workingHours, onSu
             value={formData.dayOfWeek}
             onChange={handleChange}
             required
-            disabled={!!workingHours} // Can't change day when editing
+            disabled={!!workingHours}
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent disabled:bg-gray-100"
           >
             {DAYS_OF_WEEK.map(day => (

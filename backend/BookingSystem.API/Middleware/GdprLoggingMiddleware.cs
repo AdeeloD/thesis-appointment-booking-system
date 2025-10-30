@@ -16,14 +16,12 @@ namespace BookingSystem.API.Middleware
 
         public async Task InvokeAsync(HttpContext context, IGdprService gdprService)
         {
-            // Only log authenticated requests to sensitive endpoints
             if (context.User.Identity?.IsAuthenticated == true)
             {
                 var userId = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var path = context.Request.Path.Value?.ToLower();
                 var method = context.Request.Method;
 
-                // Determine if this is a data-sensitive operation
                 if (!string.IsNullOrEmpty(userId) && ShouldLogRequest(path, method))
                 {
                     var ipAddress = context.Connection.RemoteIpAddress?.ToString() ?? "";
@@ -61,7 +59,6 @@ namespace BookingSystem.API.Middleware
         {
             if (string.IsNullOrEmpty(path)) return false;
 
-            // Log data operations on sensitive endpoints
             var sensitiveEndpoints = new[]
             {
                 "/api/auth/",
@@ -73,10 +70,8 @@ namespace BookingSystem.API.Middleware
                 "/api/gdpr/"
             };
 
-            // Don't log GET requests to read-only endpoints (too verbose)
             if (method == "GET")
             {
-                // Only log GDPR export/delete requests
                 return path.Contains("/api/gdpr/");
             }
 

@@ -14,8 +14,7 @@ namespace BookingSystem.API.Profiles
             CreateMap<RegisterRequestDto, User>()
                 .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Email));
 
-            // Employee and EmployeeWorkingHours mappings removed - using simplified User-based architecture
-
+            
             CreateMap<Models.ServiceProvider, ServiceProviderDto>()
                 .ForMember(dest => dest.Services, opt => opt.MapFrom(src => src.Services))
                 .ForMember(dest => dest.WorkingHours, opt => opt.MapFrom(src => src.WorkingHours))
@@ -25,7 +24,7 @@ namespace BookingSystem.API.Profiles
                 .ReverseMap();
 
             CreateMap<Service, ServiceDto>()
-                .ForMember(dest => dest.ServiceProvider, opt => opt.Ignore()) // Avoid circular reference
+                .ForMember(dest => dest.ServiceProvider, opt => opt.Ignore())
                 .ReverseMap();
 
             CreateMap<WorkingHours, WorkingHoursDto>()
@@ -33,7 +32,7 @@ namespace BookingSystem.API.Profiles
                 .ForMember(dest => dest.EndTime, opt => opt.MapFrom(src => src.EndTime.ToString(@"hh\:mm")))
                 .ReverseMap();
 
-            // Booking model removed - using GuestBooking only
+
         }
     }
 }

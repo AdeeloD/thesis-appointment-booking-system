@@ -49,7 +49,6 @@ namespace BookingSystem.API.Controllers
         {
             try
             {
-                // Check model validation
                 if (!ModelState.IsValid)
                 {
                     var errors = string.Join(", ", ModelState.Values
@@ -61,14 +60,12 @@ namespace BookingSystem.API.Controllers
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
 
-                // TeamMembers cannot modify working hours
                 if (userRole == "TeamMember")
                 {
                     return StatusCode(403, ApiResponseDto<WorkingHoursDto>.ErrorResponse(
                         "Team members do not have permission to modify working hours"));
                 }
 
-                // Verify service provider exists and user has permission
                 var serviceProvider = await _context.ServiceProviders
                     .FirstOrDefaultAsync(sp => sp.Id == serviceProviderId);
 
@@ -77,13 +74,11 @@ namespace BookingSystem.API.Controllers
                     return NotFound(ApiResponseDto<WorkingHoursDto>.ErrorResponse("Service provider not found"));
                 }
 
-                // Check authorization
                 if (userRole != "Admin" && serviceProvider.UserId != userId)
                 {
                     return Forbid();
                 }
 
-                // Parse string time to TimeSpan
                 if (!TimeSpan.TryParse(createDto.StartTime, out var startTime))
                 {
                     return BadRequest(ApiResponseDto<WorkingHoursDto>.ErrorResponse("Invalid start time format. Expected format: HH:mm or HH:mm:ss"));
@@ -94,7 +89,6 @@ namespace BookingSystem.API.Controllers
                     return BadRequest(ApiResponseDto<WorkingHoursDto>.ErrorResponse("Invalid end time format. Expected format: HH:mm or HH:mm:ss"));
                 }
 
-                // Check for overlapping working hours on the same day
                 var overlappingHours = await _context.WorkingHours
                     .Where(wh => wh.ServiceProviderId == serviceProviderId &&
                                 wh.DayOfWeek == createDto.DayOfWeek &&
@@ -149,13 +143,11 @@ namespace BookingSystem.API.Controllers
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
 
-                // Check authorization
                 if (userRole != "Admin" && workingHours.ServiceProvider.UserId != userId)
                 {
                     return Forbid();
                 }
 
-                // Update fields
                 TimeSpan newStartTime = workingHours.StartTime;
                 TimeSpan newEndTime = workingHours.EndTime;
 
@@ -177,7 +169,6 @@ namespace BookingSystem.API.Controllers
                     newEndTime = endTime;
                 }
 
-                // Check for overlapping working hours (excluding current record)
                 var overlappingHours = await _context.WorkingHours
                     .Where(wh => wh.ServiceProviderId == workingHours.ServiceProviderId &&
                                 wh.DayOfWeek == workingHours.DayOfWeek &&
@@ -191,7 +182,6 @@ namespace BookingSystem.API.Controllers
                         "Working hours overlap with existing hours on this day"));
                 }
 
-                // Apply updates
                 workingHours.StartTime = newStartTime;
                 workingHours.EndTime = newEndTime;
 
@@ -228,7 +218,6 @@ namespace BookingSystem.API.Controllers
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
 
-                // Check authorization
                 if (userRole != "Admin" && workingHours.ServiceProvider.UserId != userId)
                 {
                     return Forbid();

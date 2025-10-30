@@ -51,17 +51,14 @@ namespace BookingSystem.API.Controllers
                     return NotFound(ApiResponseDto<List<TeamMemberDto>>.ErrorResponse("User not found"));
                 }
 
-                // Load ServiceProvider based on role
                 Models.ServiceProvider? serviceProvider = null;
                 if (user.Role == UserRole.ServiceProvider)
                 {
-                    // ServiceProvider owner: Load by UserId
                     serviceProvider = await _context.ServiceProviders
                         .FirstOrDefaultAsync(sp => sp.UserId == user.Id);
                 }
                 else if (user.Role == UserRole.TeamMember && !string.IsNullOrEmpty(user.ServiceProviderId))
                 {
-                    // TeamMember: Load by ServiceProviderId
                     serviceProvider = await _context.ServiceProviders
                         .FirstOrDefaultAsync(sp => sp.Id == user.ServiceProviderId);
                 }
@@ -118,7 +115,6 @@ namespace BookingSystem.API.Controllers
                     return NotFound(ApiResponseDto<TeamMemberDto>.ErrorResponse("User not found"));
                 }
 
-                // Load ServiceProvider based on role
                 Models.ServiceProvider? serviceProvider = null;
                 if (user.Role == UserRole.ServiceProvider)
                 {
@@ -136,14 +132,12 @@ namespace BookingSystem.API.Controllers
                     return NotFound(ApiResponseDto<TeamMemberDto>.ErrorResponse("Service provider not found"));
                 }
 
-                // Check if user with this email already exists
                 var existingUser = await _userManager.FindByEmailAsync(inviteDto.Email);
                 if (existingUser != null)
                 {
                     return BadRequest(ApiResponseDto<TeamMemberDto>.ErrorResponse("User with this email already exists"));
                 }
 
-                // Create team member user
                 var teamMember = new User
                 {
                     UserName = inviteDto.Email,
@@ -152,14 +146,13 @@ namespace BookingSystem.API.Controllers
                     LastName = inviteDto.LastName,
                     Role = UserRole.TeamMember,
                     ServiceProviderId = serviceProvider.Id,
-                    IsActive = false, // Needs admin approval
-                    EmailConfirmed = false, // Explicit false - admin jóváhagyásra vár
+                    IsActive = false,
+                    EmailConfirmed = false,
                     IsInvitationAccepted = false,
                     InvitedAt = DateTime.UtcNow,
                     InvitationToken = Guid.NewGuid().ToString()
                 };
 
-                // Create with a temporary random password
                 var tempPassword = Guid.NewGuid().ToString() + "A1!";
                 var result = await _userManager.CreateAsync(teamMember, tempPassword);
 
@@ -171,7 +164,6 @@ namespace BookingSystem.API.Controllers
 
                 await _userManager.AddToRoleAsync(teamMember, UserRole.TeamMember.ToString());
 
-                // Send invitation email
                 _ = Task.Run(async () =>
                 {
                     try
@@ -274,7 +266,6 @@ namespace BookingSystem.API.Controllers
                     return BadRequest(ApiResponseDto<string>.ErrorResponse("Invitation already accepted"));
                 }
 
-                // Update password
                 var token = await _userManager.GeneratePasswordResetTokenAsync(teamMember);
                 var result = await _userManager.ResetPasswordAsync(teamMember, token, acceptDto.Password);
 
@@ -284,7 +275,6 @@ namespace BookingSystem.API.Controllers
                     return BadRequest(ApiResponseDto<string>.ErrorResponse($"Failed to set password: {errors}"));
                 }
 
-                // Mark invitation as accepted
                 teamMember.IsInvitationAccepted = true;
                 teamMember.JoinedAt = DateTime.UtcNow;
                 teamMember.InvitationToken = null;
@@ -320,7 +310,6 @@ namespace BookingSystem.API.Controllers
                     return NotFound(ApiResponseDto<TeamMemberDto>.ErrorResponse("Team member not found"));
                 }
 
-                // Check if the current user is the service provider owner or admin
                 var currentUser = await _context.Users
                     .FirstOrDefaultAsync(u => u.Id == userId);
 
@@ -329,7 +318,6 @@ namespace BookingSystem.API.Controllers
                     return NotFound(ApiResponseDto<TeamMemberDto>.ErrorResponse("Current user not found"));
                 }
 
-                // Load ServiceProvider based on current user's role
                 Models.ServiceProvider? currentUserProvider = null;
                 if (currentUser.Role == UserRole.ServiceProvider)
                 {
@@ -347,14 +335,12 @@ namespace BookingSystem.API.Controllers
                     return Forbid();
                 }
 
-                // Update team member
                 teamMember.FirstName = updateDto.FirstName;
                 teamMember.LastName = updateDto.LastName;
                 teamMember.UpdatedAt = DateTime.UtcNow;
 
                 await _context.SaveChangesAsync();
 
-                // Load team member's service provider for DTO
                 var teamMemberProvider = await _context.ServiceProviders
                     .FirstOrDefaultAsync(sp => sp.Id == teamMember.ServiceProviderId);
 
@@ -402,7 +388,6 @@ namespace BookingSystem.API.Controllers
                     return NotFound(ApiResponseDto<string>.ErrorResponse("Team member not found"));
                 }
 
-                // Check if the current user is the service provider owner or admin
                 var currentUser = await _context.Users
                     .FirstOrDefaultAsync(u => u.Id == userId);
 
@@ -411,7 +396,6 @@ namespace BookingSystem.API.Controllers
                     return NotFound(ApiResponseDto<string>.ErrorResponse("Current user not found"));
                 }
 
-                // Load ServiceProvider based on current user's role
                 Models.ServiceProvider? currentUserProvider = null;
                 if (currentUser.Role == UserRole.ServiceProvider)
                 {
@@ -429,7 +413,6 @@ namespace BookingSystem.API.Controllers
                     return Forbid();
                 }
 
-                // Delete the team member using UserManager to properly handle Identity-related data
                 var deleteResult = await _userManager.DeleteAsync(teamMember);
                 if (!deleteResult.Succeeded)
                 {
@@ -531,11 +514,10 @@ namespace BookingSystem.API.Controllers
                 }
 
                 teamMember.IsActive = true;
-                teamMember.EmailConfirmed = true; // Bejelentkezés engedélyezése
+                teamMember.EmailConfirmed = true;
                 teamMember.UpdatedAt = DateTime.UtcNow;
                 await _context.SaveChangesAsync();
 
-                // Send approval email
                 if (teamMember.ServiceProvider != null)
                 {
                     _ = Task.Run(async () =>
@@ -598,7 +580,6 @@ namespace BookingSystem.API.Controllers
                 var email = teamMember.Email ?? "";
                 var firstName = teamMember.FirstName;
 
-                // Delete the team member using UserManager to properly handle Identity-related data
                 var deleteResult = await _userManager.DeleteAsync(teamMember);
                 if (!deleteResult.Succeeded)
                 {
@@ -606,7 +587,6 @@ namespace BookingSystem.API.Controllers
                     return BadRequest(ApiResponseDto<string>.ErrorResponse($"Failed to delete team member: {errors}"));
                 }
 
-                // Send rejection email
                 _ = Task.Run(async () =>
                 {
                     try

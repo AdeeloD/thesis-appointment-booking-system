@@ -76,7 +76,6 @@ export default function BookingPage() {
 
   useEffect(() => {
     filterServices();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [services, selectedProvider]);
 
   const filterServices = () => {
@@ -176,7 +175,6 @@ export default function BookingPage() {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5167/api';
       const url = `${apiUrl}/guest/GuestBooking`;
 
-      // Convert appointmentDate to ISO string with UTC time (midnight)
       const appointmentDateUTC = new Date(bookingData.appointmentDate + 'T00:00:00Z').toISOString();
 
       const payload = {

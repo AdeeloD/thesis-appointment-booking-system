@@ -32,7 +32,6 @@ export default function TeamPage() {
         [key: string]: unknown;
       }
 
-      // Add computed status to each member
       const membersWithStatus = members.map((member: TeamMemberData) => ({
         ...member,
         status: !member.isInvitationAccepted

@@ -41,7 +41,6 @@ namespace BookingSystem.API.Controllers
                     return NotFound(ApiResponseDto<object>.ErrorResponse("Booking not found"));
                 }
 
-                // Check authorization - only service provider and admin can access
                 if (userRole != "Admin" &&
                     booking.Service.ServiceProvider.UserId != userId)
                 {
@@ -77,7 +76,6 @@ namespace BookingSystem.API.Controllers
                     return NotFound(ApiResponseDto<string>.ErrorResponse("Booking not found"));
                 }
 
-                // Check authorization - only service provider and admin can access
                 if (userRole != "Admin" &&
                     booking.Service.ServiceProvider.UserId != userId)
                 {
@@ -113,7 +111,6 @@ namespace BookingSystem.API.Controllers
                     return NotFound(ApiResponseDto<string>.ErrorResponse("Booking not found"));
                 }
 
-                // Check authorization - only service provider and admin can access
                 if (userRole != "Admin" &&
                     booking.Service.ServiceProvider.UserId != userId)
                 {
@@ -144,7 +141,7 @@ namespace BookingSystem.API.Controllers
                     .Include(b => b.Service)
                         .ThenInclude(s => s.ServiceProvider)
                     .Where(b => b.Status == Models.BookingStatus.Confirmed || b.Status == Models.BookingStatus.Pending)
-                    .Where(b => b.AppointmentDate >= DateTime.Today.AddDays(-7)) // Only future and recent past bookings
+                    .Where(b => b.AppointmentDate >= DateTime.Today.AddDays(-7))
                     .AsQueryable();
 
                 if (userRole == "ServiceProvider")
@@ -208,7 +205,6 @@ namespace BookingSystem.API.Controllers
                 var eventData = CreateCalendarEventData(booking);
                 var eventContent = await _calendarService.GenerateICalEventAsync(eventData);
 
-                // Extract only the VEVENT part
                 var lines = eventContent.Split('\n');
                 var inEvent = false;
                 foreach (var line in lines)

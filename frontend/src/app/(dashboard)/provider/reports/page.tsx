@@ -49,7 +49,6 @@ export default function ProviderReportsPage() {
 
   useEffect(() => {
     fetchReportsData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, dateRange]);
 
   const handleExcelExport = async () => {
@@ -126,15 +125,11 @@ export default function ProviderReportsPage() {
     try {
       setLoading(true);
 
-      // For TeamMember, use the serviceProvider from user object
-      // For ServiceProvider, fetch from API using userId
       let userProvider: ServiceProvider | null = null;
 
       if (user?.serviceProvider) {
-        // User already has serviceProvider data (ServiceProvider or TeamMember)
         userProvider = user.serviceProvider;
       } else if (user?.role === 'ServiceProvider') {
-        // Fallback: fetch provider data from API
         const providerResponse = await serviceProviderApi.getAll(1, 10);
         const providers = providerResponse.data.data.data || providerResponse.data.data;
         userProvider = providers.find((p: ServiceProvider) => p.userId === user?.id);
@@ -143,34 +138,27 @@ export default function ProviderReportsPage() {
       if (userProvider) {
         setServiceProvider(userProvider);
 
-        // Get bookings for this provider
         try {
           const bookingsResponse = await bookingApi.getProviderBookings(userProvider.id, 1, 100);
           const bookings = bookingsResponse.data.data?.data || bookingsResponse.data.data || [];
 
           console.log('Provider bookings data:', bookings);
 
-          // CRITICAL FIX: Only count COMPLETED bookings for revenue calculations
           const completedBookings = bookings.filter((b: BookingData) => b.status === 'Completed');
 
-          // Calculate report data from completed bookings only
           const totalBookings = completedBookings.length;
           const totalRevenue = completedBookings.reduce((sum: number, b: BookingData) =>
             sum + (b.service?.price || 0), 0
           );
           const averageBookingValue = totalBookings > 0 ? totalRevenue / totalBookings : 0;
 
-          // Unique customers (from all bookings including cancelled)
           const uniqueCustomers = new Set(bookings.map((b: BookingData) => (b as Record<string, unknown>).customerId));
           const customerCount = uniqueCustomers.size;
 
-          // Monthly growth calculation (simplified - can be enhanced)
           const monthlyGrowth = 0;
 
-          // Group bookings by month (only completed)
           const bookingsByMonth = getBookingsByMonth(completedBookings);
 
-          // Popular services (only completed)
           const popularServices = getPopularServices(completedBookings);
 
           setReportData({
@@ -186,14 +174,12 @@ export default function ProviderReportsPage() {
           console.error('Failed to fetch bookings for reports:', bookingError);
 
           const apiError = bookingError as { response?: { status?: number } };
-          // Show appropriate error message
           if (apiError.response?.status === 404) {
             toast.error('Foglalások betöltése sikertelen: Szolgáltatás nem található');
           } else {
             toast.error('Foglalások betöltése sikertelen. Minta adatok jelennek meg.');
           }
 
-          // Set default empty data when API fails
           setReportData({
             totalBookings: 0,
             totalRevenue: 0,
@@ -230,7 +216,7 @@ export default function ProviderReportsPage() {
     return Object.entries(monthlyData).map(([month, data]) => ({
       month,
       ...data
-    })).slice(-6); // Last 6 months
+    })).slice(-6);
   };
 
   const getPopularServices = (bookings: BookingData[]) => {
@@ -248,7 +234,7 @@ export default function ProviderReportsPage() {
       serviceData[serviceId].revenue += booking.service?.price || 0;
     });
 
-    return Object.values(serviceData).slice(0, 5); // Top 5 services
+    return Object.values(serviceData).slice(0, 5);
   };
 
   const statsData = reportData ? [

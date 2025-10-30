@@ -21,7 +21,6 @@ namespace BookingSystem.API.Services
             {
                 var retentionDate = DateTime.UtcNow.AddYears(-2);
 
-                // Soft delete old completed/cancelled bookings (GDPR: 2 year retention)
                 var oldBookings = await _context.GuestBookings
                     .Where(gb => !gb.IsDeleted &&
                                  (gb.Status == BookingStatus.Completed ||
@@ -35,7 +34,6 @@ namespace BookingSystem.API.Services
                     booking.DeletedAt = DateTime.UtcNow;
                 }
 
-                // Delete old processing logs (keep for 1 year)
                 var logRetentionDate = DateTime.UtcNow.AddYears(-1);
                 var oldLogs = await _context.DataProcessingLogs
                     .Where(log => log.Timestamp < logRetentionDate)
